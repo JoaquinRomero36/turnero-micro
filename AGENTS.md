@@ -40,8 +40,13 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 - `src/api.ts` — tipos + wrappers de `invoke` de todo el frontend. Un solo lugar.
 - `src/App.tsx` — nav con las 5 secciones (Panel, Agenda, Profesionales, Clientes,
   Configuración); render por `useState`, sin router.
-- `src/sections/Profesionales.tsx` — sección fase 2 (CRUD profesionales + horarios
-  + servicios). Las demás secciones son placeholders hasta las fases 3-4.
+- `src/sections/Profesionales.tsx` — sección fase 2 (CRUD profesionales +
+  horarios + servicios).
+- `src/sections/Clientes.tsx` — sección fase 3 (CRUD clientes con búsqueda y
+  contador de turnos).
+- `src/sections/Agenda.tsx` — sección fase 3 (navegación de días, crear /
+  reprogramar turno, disponibilidad en vivo, estados, cancelar con motivo,
+  reactivar).
 
 ## Convención de comandos y datos
 
@@ -75,6 +80,6 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 
 1. ✅ Setup: scaffold, DB + migraciones, wiring, tests
 2. ✅ CRUD profesionales, horarios y servicios (10 tests Rust + E2E por UI)
-3. Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
+3. ✅ Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
 4. Panel administrativo + recordatorios in-app
 5. Instalador (`npm run tauri build`) + README para el cliente
