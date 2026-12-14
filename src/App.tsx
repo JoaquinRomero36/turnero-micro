@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, mensajeError, type DbInfo } from "./api";
+import Agenda from "./sections/Agenda";
+import Clientes from "./sections/Clientes";
 import Profesionales from "./sections/Profesionales";
 import "./App.css";
 
@@ -50,8 +52,7 @@ function Panel() {
       <section className="tarjeta pendiente">
         <h2>Próximas fases</h2>
         <p>
-          Fase 3: agenda y turnos. Fase 4: panel administrativo y recordatorios.
-          Fase 5: instalador.
+          Fase 4: panel administrativo y recordatorios. Fase 5: instalador.
         </p>
       </section>
     </div>
@@ -92,8 +93,8 @@ function App() {
       <main className="contenido">
         {seccion === "panel" && <Panel />}
         {seccion === "profesionales" && <Profesionales />}
-        {seccion === "agenda" && <EnConstruccion titulo="Agenda" fase="fase 3" />}
-        {seccion === "clientes" && <EnConstruccion titulo="Clientes" fase="fase 3" />}
+        {seccion === "agenda" && <Agenda />}
+        {seccion === "clientes" && <Clientes />}
         {seccion === "config" && (
           <EnConstruccion titulo="Configuración" fase="fase 4" />
         )}

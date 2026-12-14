@@ -29,6 +29,52 @@ export type Servicio = {
   activo: boolean;
 };
 
+export type Cliente = {
+  id: number;
+  nombre: string;
+  telefono: string | null;
+  email: string | null;
+  notas: string | null;
+  turnos: number;
+};
+
+export type TurnoDetalle = {
+  id: number;
+  profesional_id: number;
+  profesional: string;
+  cliente_id: number;
+  cliente: string;
+  cliente_telefono: string | null;
+  servicio_id: number | null;
+  servicio: string | null;
+  duracion_min: number | null;
+  fecha: string;
+  hora: string;
+  estado: string;
+  motivo_cancelacion: string | null;
+  notas: string | null;
+};
+
+/** Lo que se envía para crear o reprogramar un turno (snake_case: es un struct Rust). */
+export type TurnoInput = {
+  profesional_id: number;
+  cliente_id: number;
+  servicio_id: number | null;
+  fecha: string;
+  hora: string;
+  notas: string | null;
+};
+
+export const ESTADOS = [
+  "pendiente",
+  "confirmado",
+  "atendido",
+  "cancelado",
+  "ausente",
+] as const;
+
+export type EstadoTurno = (typeof ESTADOS)[number];
+
 export const DIAS = [
   "Domingo",
   "Lunes",
@@ -84,4 +130,38 @@ export const api = {
     invoke<void>("servicio_actualizar", { id, nombre, duracionMin, activo }),
 
   servicioEliminar: (id: number) => invoke<void>("servicio_eliminar", { id }),
+
+  clienteListar: (busqueda: string | null) =>
+    invoke<Cliente[]>("cliente_listar", { busqueda }),
+
+  clienteCrear: (
+    nombre: string,
+    telefono: string | null,
+    email: string | null,
+    notas: string | null,
+  ) => invoke<Cliente>("cliente_crear", { nombre, telefono, email, notas }),
+
+  clienteActualizar: (
+    id: number,
+    nombre: string,
+    telefono: string | null,
+    email: string | null,
+    notas: string | null,
+  ) => invoke<Cliente>("cliente_actualizar", { id, nombre, telefono, email, notas }),
+
+  clienteEliminar: (id: number) => invoke<void>("cliente_eliminar", { id }),
+
+  turnoListar: (fecha: string) => invoke<TurnoDetalle[]>("turno_listar", { fecha }),
+
+  turnoCrear: (turno: TurnoInput) => invoke<TurnoDetalle>("turno_crear", { turno }),
+
+  turnoActualizar: (id: number, turno: TurnoInput) =>
+    invoke<TurnoDetalle>("turno_actualizar", { id, turno }),
+
+  turnoCambiarEstado: (id: number, estado: EstadoTurno, motivo: string | null) =>
+    invoke<void>("turno_cambiar_estado", { id, estado, motivo }),
+
+  /** Chequea disponibilidad sin guardar. `excluirId` al reprogramar. */
+  turnoVerificar: (turno: TurnoInput, excluirId: number | null) =>
+    invoke<void>("turno_verificar", { turno, excluirId }),
 };

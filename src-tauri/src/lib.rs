@@ -77,6 +77,15 @@ pub fn run() {
             commands::servicio_crear,
             commands::servicio_actualizar,
             commands::servicio_eliminar,
+            commands::cliente_listar,
+            commands::cliente_crear,
+            commands::cliente_actualizar,
+            commands::cliente_eliminar,
+            commands::turno_listar,
+            commands::turno_crear,
+            commands::turno_actualizar,
+            commands::turno_cambiar_estado,
+            commands::turno_verificar,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

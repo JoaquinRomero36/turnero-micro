@@ -385,3 +385,186 @@ h3 {
   color: #6b7280;
   font-size: 13px;
 }
+
+/* ---------- agenda ---------- */
+
+.agenda-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid #e2e4e8;
+  border-radius: 12px;
+  padding: 12px 18px;
+}
+
+.fecha-larga {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.agenda-resumen {
+  margin-left: auto;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.turno {
+  border: 1px solid #e2e4e8;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: default;
+  display: grid;
+  gap: 8px;
+}
+
+.turno:hover {
+  border-color: #e2e4e8;
+}
+
+.turno-principal {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.turno-hora {
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 46px;
+  padding-top: 1px;
+}
+
+.turno-cuerpo {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.turno-cliente {
+  font-weight: 500;
+}
+
+.turno-detalle,
+.turno-notas {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.turno-acciones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-left: 58px;
+}
+
+.btn-chico {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.turno-cancelar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-left: 58px;
+  align-items: center;
+}
+
+.turno-cancelar input {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* estados de turno */
+.estado {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.estado-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estado-confirmado {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.estado-atendido {
+  background: #e7f6ec;
+  color: #1e7a3c;
+}
+
+.estado-cancelado {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.estado-ausente {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+/* disponibilidad en vivo */
+.disp {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.disp.ok {
+  color: #1e7a3c;
+}
+
+.disp.error {
+  color: #b3261e;
+}
+
+.campo-inline {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.campo-inline input {
+  flex: 1;
+  min-width: 0;
+}
+
+.nota {
+  color: #6b7280;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* ---------- clientes ---------- */
+
+.buscar {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.campo textarea {
+  border: 1px solid #d5d8de;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #ffffff;
+  color: inherit;
+  resize: vertical;
+  width: 100%;
+}
+
+.campo textarea:focus {
+  border-color: #3949c8;
+  outline: none;
+}
