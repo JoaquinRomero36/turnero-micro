@@ -1,10 +1,12 @@
 # AGENTS.md
 
-## Status: empty project
+## Status: empty project (git repo initialized)
 
-This directory contains no source code, manifests, or config yet — it is not a git repo.
-There is no build, lint, typecheck, or test command to run. Do not infer a stack or
-generate scaffolding without being asked.
+No source code, manifests, or config yet. There is no build, lint, typecheck, or test
+command to run. Do not infer a stack or generate scaffolding without being asked.
+
+- Remote: `origin` → `https://github.com/JoaquinRomero36/turnero-micro` (private)
+- Default branch: `main`
 
 ## Context
 
