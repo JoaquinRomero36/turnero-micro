@@ -14,13 +14,27 @@ pub const DIAS: [&str; 7] = [
 ];
 
 fn err(e: sqlx::Error) -> String {
-    e.to_string()
+    match &e {
+        sqlx::Error::Database(db) => {
+            let msg = db.message();
+            if msg.contains("UNIQUE") {
+                "Ya existe un registro con esos datos.".into()
+            } else if msg.contains("FOREIGN KEY") {
+                "No se puede completar: el registro tiene datos relacionados.".into()
+            } else {
+                format!("Error en la base de datos: {msg}")
+            }
+        }
+        sqlx::Error::RowNotFound => "Registro no encontrado.".into(),
+        _ => format!("Error de base de datos: {e}"),
+    }
 }
 
 // ---------- validación ----------
 
 fn validar_nombre(nombre: &str) -> Result<(), String> {
-    if nombre.trim().is_empty() {
+    let nombre = nombre.trim();
+    if nombre.is_empty() {
         return Err("El nombre es obligatorio.".into());
     }
     if nombre.chars().count() > 120 {
@@ -31,12 +45,19 @@ fn validar_nombre(nombre: &str) -> Result<(), String> {
 
 fn es_hora_valida(h: &str) -> bool {
     let b = h.as_bytes();
-    b.len() == 5
+    let formato_ok = b.len() == 5
         && b[0].is_ascii_digit()
         && b[1].is_ascii_digit()
         && b[2] == b':'
         && b[3].is_ascii_digit()
-        && b[4].is_ascii_digit()
+        && b[4].is_ascii_digit();
+    if !formato_ok {
+        return false;
+    }
+    // rango real: HH <= 23, MM <= 59 (no alcanza con el formato)
+    let horas: u32 = h[..2].parse().unwrap_or(99);
+    let minutos: u32 = h[3..].parse().unwrap_or(99);
+    horas < 24 && minutos < 60
 }
 
 fn validar_horario(h: &HorarioInput) -> Result<(), String> {
@@ -111,13 +132,24 @@ pub async fn crear_profesional(
     especialidad: Option<&str>,
 ) -> Result<Profesional, String> {
     validar_nombre(nombre)?;
+    let nombre = nombre.trim();
+    let repetidos: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM profesionales WHERE LOWER(nombre) = LOWER(?) AND id <> -1",
+    )
+    .bind(nombre)
+    .fetch_one(pool)
+    .await
+    .map_err(err)?;
+    if repetidos > 0 {
+        return Err(format!("Ya existe un profesional llamado \"{nombre}\"."));
+    }
     let especialidad = especialidad.map(str::trim).filter(|s| !s.is_empty());
     sqlx::query_as::<_, Profesional>(
         "INSERT INTO profesionales (nombre, especialidad)
          VALUES (?, ?)
          RETURNING id, nombre, especialidad, activo",
     )
-    .bind(nombre.trim())
+    .bind(nombre)
     .bind(especialidad)
     .fetch_one(pool)
     .await
@@ -132,11 +164,23 @@ pub async fn actualizar_profesional(
     activo: bool,
 ) -> Result<(), String> {
     validar_nombre(nombre)?;
+    let nombre = nombre.trim();
+    let repetidos: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM profesionales WHERE LOWER(nombre) = LOWER(?) AND id <> ?",
+    )
+    .bind(nombre)
+    .bind(id)
+    .fetch_one(pool)
+    .await
+    .map_err(err)?;
+    if repetidos > 0 {
+        return Err(format!("Ya existe otro profesional llamado \"{nombre}\"."));
+    }
     let especialidad = especialidad.map(str::trim).filter(|s| !s.is_empty());
     let res = sqlx::query(
         "UPDATE profesionales SET nombre = ?, especialidad = ?, activo = ? WHERE id = ?",
     )
-    .bind(nombre.trim())
+    .bind(nombre)
     .bind(especialidad)
     .bind(activo)
     .bind(id)
@@ -150,9 +194,11 @@ pub async fn actualizar_profesional(
 }
 
 pub async fn eliminar_profesional(pool: &SqlitePool, id: i64) -> Result<(), String> {
+    // COUNT + DELETE en la misma transacción: nada puede insertarse en el medio
+    let mut tx = pool.begin().await.map_err(err)?;
     let turnos: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM turnos WHERE profesional_id = ?")
         .bind(id)
-        .fetch_one(pool)
+        .fetch_one(&mut *tx)
         .await
         .map_err(err)?;
     if turnos > 0 {
@@ -162,12 +208,13 @@ pub async fn eliminar_profesional(pool: &SqlitePool, id: i64) -> Result<(), Stri
     }
     let res = sqlx::query("DELETE FROM profesionales WHERE id = ?")
         .bind(id)
-        .execute(pool)
+        .execute(&mut *tx)
         .await
         .map_err(err)?;
     if res.rows_affected() == 0 {
         return Err("Profesional no encontrado.".into());
     }
+    tx.commit().await.map_err(err)?;
     Ok(())
 }
 
@@ -251,12 +298,23 @@ pub async fn crear_servicio(
 ) -> Result<Servicio, String> {
     validar_nombre(nombre)?;
     validar_duracion(duracion_min)?;
+    let nombre = nombre.trim();
+    let repetidos: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM servicios WHERE LOWER(nombre) = LOWER(?) AND id <> -1",
+    )
+    .bind(nombre)
+    .fetch_one(pool)
+    .await
+    .map_err(err)?;
+    if repetidos > 0 {
+        return Err(format!("Ya existe un servicio llamado \"{nombre}\"."));
+    }
     sqlx::query_as::<_, Servicio>(
         "INSERT INTO servicios (nombre, duracion_min)
          VALUES (?, ?)
          RETURNING id, nombre, duracion_min, activo",
     )
-    .bind(nombre.trim())
+    .bind(nombre)
     .bind(duracion_min)
     .fetch_one(pool)
     .await
@@ -272,9 +330,21 @@ pub async fn actualizar_servicio(
 ) -> Result<(), String> {
     validar_nombre(nombre)?;
     validar_duracion(duracion_min)?;
+    let nombre = nombre.trim();
+    let repetidos: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM servicios WHERE LOWER(nombre) = LOWER(?) AND id <> ?",
+    )
+    .bind(nombre)
+    .bind(id)
+    .fetch_one(pool)
+    .await
+    .map_err(err)?;
+    if repetidos > 0 {
+        return Err(format!("Ya existe otro servicio llamado \"{nombre}\"."));
+    }
     let res =
         sqlx::query("UPDATE servicios SET nombre = ?, duracion_min = ?, activo = ? WHERE id = ?")
-            .bind(nombre.trim())
+            .bind(nombre)
             .bind(duracion_min)
             .bind(activo)
             .bind(id)
@@ -288,9 +358,11 @@ pub async fn actualizar_servicio(
 }
 
 pub async fn eliminar_servicio(pool: &SqlitePool, id: i64) -> Result<(), String> {
+    // COUNT + DELETE en la misma transacción: nada puede insertarse en el medio
+    let mut tx = pool.begin().await.map_err(err)?;
     let turnos: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM turnos WHERE servicio_id = ?")
         .bind(id)
-        .fetch_one(pool)
+        .fetch_one(&mut *tx)
         .await
         .map_err(err)?;
     if turnos > 0 {
@@ -300,12 +372,13 @@ pub async fn eliminar_servicio(pool: &SqlitePool, id: i64) -> Result<(), String>
     }
     let res = sqlx::query("DELETE FROM servicios WHERE id = ?")
         .bind(id)
-        .execute(pool)
+        .execute(&mut *tx)
         .await
         .map_err(err)?;
     if res.rows_affected() == 0 {
         return Err("Servicio no encontrado.".into());
     }
+    tx.commit().await.map_err(err)?;
     Ok(())
 }
 
@@ -440,20 +513,59 @@ mod tests {
     async fn nombre_vacio_es_rechazado() {
         let pool = init_memory_db().await.unwrap();
         assert!(crear_profesional(&pool, "   ", None).await.is_err());
+
+        let p = crear_profesional(&pool, "Ana", None).await.unwrap();
+        assert!(
+            actualizar_profesional(&pool, p.id, "   ", None, true)
+                .await
+                .is_err(),
+            "editar a nombre vacío debe rechazarse"
+        );
+    }
+
+    #[tokio::test]
+    async fn nombres_duplicados_y_largos_son_rechazados() {
+        let pool = init_memory_db().await.unwrap();
+        let p = crear_profesional(&pool, "Ana", None).await.unwrap();
+
+        let e = crear_profesional(&pool, "  ana  ", None).await.unwrap_err();
+        assert!(e.contains("Ya existe"), "error inesperado: {e}");
+
+        crear_profesional(&pool, "Berta", None).await.unwrap();
+        let e = actualizar_profesional(&pool, p.id, "berta", None, true)
+            .await
+            .unwrap_err();
+        assert!(e.contains("otro profesional"), "error inesperado: {e}");
+
+        // el propio nombre del profesional no cuenta como duplicado
+        actualizar_profesional(&pool, p.id, "Ana", None, true)
+            .await
+            .unwrap();
+
+        let largo = "X".repeat(121);
+        let e = crear_profesional(&pool, &largo, None).await.unwrap_err();
+        assert!(e.contains("120"), "error inesperado: {e}");
+
+        crear_servicio(&pool, "Corte", 30).await.unwrap();
+        let e = crear_servicio(&pool, "corte", 45).await.unwrap_err();
+        assert!(e.contains("servicio"), "error inesperado: {e}");
     }
 
     #[tokio::test]
     async fn no_se_elimina_un_profesional_con_turnos() {
         let pool = init_memory_db().await.unwrap();
         let p = crear_profesional(&pool, "Ana", None).await.unwrap();
-        sqlx::query("INSERT INTO clientes (nombre) VALUES ('Luis')")
-            .execute(&pool)
-            .await
-            .unwrap();
+        let cid: i64 =
+            sqlx::query_scalar("INSERT INTO clientes (nombre) VALUES ('Luis') RETURNING id")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
         sqlx::query(
             "INSERT INTO turnos (profesional_id, cliente_id, fecha, hora)
-             VALUES (1, 1, '2026-12-20', '10:00')",
+             VALUES (?, ?, '2026-12-20', '10:00')",
         )
+        .bind(p.id)
+        .bind(cid)
         .execute(&pool)
         .await
         .unwrap();
@@ -522,6 +634,17 @@ mod tests {
             .await
             .unwrap_err();
         assert!(e.contains("no encontrado"), "error inesperado: {e}");
+
+        // fuera de rango: el formato solo no alcanza
+        let e = reemplazar_horarios(&pool, p.id, &[h(1, "25:00", "26:00")])
+            .await
+            .unwrap_err();
+        assert!(e.contains("HH:MM"), "error inesperado: {e}");
+
+        let e = reemplazar_horarios(&pool, p.id, &[h(1, "10:99", "11:00")])
+            .await
+            .unwrap_err();
+        assert!(e.contains("HH:MM"), "error inesperado: {e}");
     }
 
     #[tokio::test]
@@ -559,20 +682,23 @@ mod tests {
         let pool = init_memory_db().await.unwrap();
         let p = crear_profesional(&pool, "Ana", None).await.unwrap();
         let s = crear_servicio(&pool, "Corte", 30).await.unwrap();
-        sqlx::query("INSERT INTO clientes (nombre) VALUES ('Luis')")
-            .execute(&pool)
-            .await
-            .unwrap();
+        let cid: i64 =
+            sqlx::query_scalar("INSERT INTO clientes (nombre) VALUES ('Luis') RETURNING id")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
         sqlx::query(
             "INSERT INTO turnos (profesional_id, cliente_id, servicio_id, fecha, hora)
-             VALUES (1, 1, 1, '2026-12-20', '10:00')",
+             VALUES (?, ?, ?, '2026-12-20', '10:00')",
         )
+        .bind(p.id)
+        .bind(cid)
+        .bind(s.id)
         .execute(&pool)
         .await
         .unwrap();
 
         let e = eliminar_servicio(&pool, s.id).await.unwrap_err();
         assert!(e.contains("turno"), "error inesperado: {e}");
-        let _ = p;
     }
 }

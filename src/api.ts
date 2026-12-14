@@ -40,7 +40,20 @@ export const DIAS = [
 ];
 
 // Los argumentos de los commands van en camelCase (convención de Tauri).
+export type DbInfo = {
+  db_path: string;
+  tablas: number;
+  migracion: number;
+};
+
+/** Mensaje legible para cualquier error lanzado por invoke/Rust. */
+export function mensajeError(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
 export const api = {
+  dbInfo: () => invoke<DbInfo>("db_info"),
+
   profesionalListar: () => invoke<Profesional[]>("profesional_listar"),
 
   profesionalCrear: (nombre: string, especialidad: string | null) =>

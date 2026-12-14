@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   api,
+  mensajeError,
   DIAS,
   type HorarioInput,
   type Profesional,
@@ -9,8 +10,81 @@ import {
 
 type Borrador = { nombre: string; especialidad: string; activo: boolean };
 
-function formatearEspecialidad(e: string | null): string {
-  return e ?? "";
+/** Confirmación de borrado en dos clics con timeout auto-cancelable. */
+function useConfirmacion(ms = 4000) {
+  const [id, setId] = useState<number | null>(null);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  const armar = (nuevo: number) => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    setId(nuevo);
+    timer.current = window.setTimeout(() => {
+      setId(null);
+      timer.current = null;
+    }, ms);
+  };
+
+  const limpiar = () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+    setId(null);
+  };
+
+  return { armado: id, armar, limpiar };
+}
+
+function aMinutos(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function aHhMm(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Primer hueco libre de >= 30 min en la semana, priorizando 09:00-17:00.
+ * Devuelve null si no queda ningún espacio (evita filas que siempre solapan).
+ */
+function primerHuecoLibre(horarios: HorarioInput[]): HorarioInput | null {
+  const diaInicial = 9 * 60; // 09:00
+  for (const dia of [1, 2, 3, 4, 5, 6, 0]) {
+    const delDia = horarios
+      .filter((h) => h.dia_semana === dia)
+      .sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio));
+    let libre = diaInicial;
+    for (const r of delDia) {
+      const inicio = aMinutos(r.hora_inicio);
+      if (inicio - libre >= 30) {
+        return {
+          dia_semana: dia,
+          hora_inicio: aHhMm(libre),
+          hora_fin: aHhMm(Math.min(inicio, libre + 480)),
+        };
+      }
+      libre = Math.max(libre, aMinutos(r.hora_fin));
+    }
+    if (1439 - libre >= 30) {
+      return {
+        dia_semana: dia,
+        hora_inicio: aHhMm(libre),
+        hora_fin: aHhMm(Math.min(1439, libre + 480)),
+      };
+    }
+  }
+  return null;
+}
+
+function duracionValida(min: number): boolean {
+  return Number.isFinite(min) && min >= 5 && min <= 720;
 }
 
 export default function Profesionales() {
@@ -19,10 +93,11 @@ export default function Profesionales() {
   const [seleccion, setSeleccion] = useState<number | null>(null);
   const [borrador, setBorrador] = useState<Borrador | null>(null);
   const [horarios, setHorarios] = useState<HorarioInput[]>([]);
+  const [cargandoHorarios, setCargandoHorarios] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
-  const [confirmaProf, setConfirmaProf] = useState<number | null>(null);
-  const [confirmaServ, setConfirmaServ] = useState<number | null>(null);
+  const confProf = useConfirmacion();
+  const confServ = useConfirmacion();
 
   // alta rápida de profesional
   const [nuevoNombre, setNuevoNombre] = useState("");
@@ -30,66 +105,73 @@ export default function Profesionales() {
 
   // alta de servicio
   const [nuevoServicio, setNuevoServicio] = useState("");
-  const [nuevaDuracion, setNuevaDuracion] = useState(30);
+  const [nuevaDuracion, setNuevaDuracion] = useState<number>(30);
 
-  const mostrarError = (e: unknown) => setError(String(e));
-  const limpiar = () => {
+  const limpiarAvisos = () => {
     setError(null);
     setMensaje(null);
   };
 
-  const recargarProfesionales = useCallback(async () => {
-    try {
-      setProfesionales(await api.profesionalListar());
-    } catch (e) {
-      mostrarError(e);
-    }
+  // Carga inicial única. Después los updates son locales: un re-fetch
+  // pisaría ediciones sin guardar en otras filas/fichas.
+  useEffect(() => {
+    api
+      .profesionalListar()
+      .then(setProfesionales)
+      .catch((e) => setError(mensajeError(e)));
+    api
+      .servicioListar(true)
+      .then(setServicios)
+      .catch((e) => setError(mensajeError(e)));
   }, []);
 
-  const recargarServicios = useCallback(async () => {
-    try {
-      setServicios(await api.servicioListar(true));
-    } catch (e) {
-      mostrarError(e);
-    }
-  }, []);
-
+  // Al cambiar de selección: reset sincrónico (la grilla vieja no puede
+  // pisar la del nuevo profesional) + fetch cancelable.
+  // Deps SOLO [seleccion]: recargar la lista no debe tocar la edición actual.
   useEffect(() => {
-    void recargarProfesionales();
-    void recargarServicios();
-  }, [recargarProfesionales, recargarServicios]);
-
-  // al seleccionar un profesional: cargar ficha + horarios
-  useEffect(() => {
+    confProf.limpiar();
+    setError(null);
     if (seleccion === null) {
       setBorrador(null);
       setHorarios([]);
+      setCargandoHorarios(false);
       return;
     }
     const p = profesionales.find((x) => x.id === seleccion);
-    if (p) {
-      setBorrador({
-        nombre: p.nombre,
-        especialidad: formatearEspecialidad(p.especialidad),
-        activo: p.activo,
-      });
-    }
+    setBorrador(
+      p ? { nombre: p.nombre, especialidad: p.especialidad ?? "", activo: p.activo } : null,
+    );
+    setHorarios([]);
+    setCargandoHorarios(true);
+    let cancelado = false;
     api
       .horarioListar(seleccion)
-      .then((hs) =>
-        setHorarios(
-          hs.map((h) => ({
-            dia_semana: h.dia_semana,
-            hora_inicio: h.hora_inicio,
-            hora_fin: h.hora_fin,
-          })),
-        ),
-      )
-      .catch(mostrarError);
-  }, [seleccion, profesionales]);
+      .then((hs) => {
+        if (!cancelado) {
+          setHorarios(
+            hs.map((h) => ({
+              dia_semana: h.dia_semana,
+              hora_inicio: h.hora_inicio,
+              hora_fin: h.hora_fin,
+            })),
+          );
+        }
+      })
+      .catch((e) => {
+        if (!cancelado) setError(mensajeError(e));
+      })
+      .finally(() => {
+        if (!cancelado) setCargandoHorarios(false);
+      });
+    return () => {
+      cancelado = true;
+    };
+    // profesionales se lee al momento del cambio de selección a propósito
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seleccion]);
 
   async function crearProfesional() {
-    limpiar();
+    limpiarAvisos();
     try {
       const p = await api.profesionalCrear(
         nuevoNombre,
@@ -98,16 +180,16 @@ export default function Profesionales() {
       setNuevoNombre("");
       setNuevaEspecialidad("");
       setMensaje(`Profesional "${p.nombre}" creado.`);
-      await recargarProfesionales();
+      setProfesionales((prev) => [...prev, p]);
       setSeleccion(p.id);
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
   async function guardarFicha() {
     if (seleccion === null || !borrador) return;
-    limpiar();
+    limpiarAvisos();
     try {
       await api.profesionalActualizar(
         seleccion,
@@ -116,77 +198,93 @@ export default function Profesionales() {
         borrador.activo,
       );
       setMensaje("Ficha guardada.");
-      await recargarProfesionales();
+      const nombre = borrador.nombre.trim();
+      const especialidad = borrador.especialidad.trim() || null;
+      setProfesionales((prev) =>
+        prev.map((x) =>
+          x.id === seleccion ? { ...x, nombre, especialidad, activo: borrador.activo } : x,
+        ),
+      );
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
   async function guardarHorarios() {
-    if (seleccion === null) return;
-    limpiar();
+    if (seleccion === null || cargandoHorarios) return;
+    limpiarAvisos();
     try {
       await api.horarioReemplazar(seleccion, horarios);
       setMensaje("Horarios guardados.");
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
   async function eliminarProfesional() {
     if (seleccion === null) return;
-    limpiar();
+    limpiarAvisos();
     try {
       await api.profesionalEliminar(seleccion);
       setMensaje("Profesional eliminado.");
+      setProfesionales((prev) => prev.filter((x) => x.id !== seleccion));
       setSeleccion(null);
-      await recargarProfesionales();
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
   function agregarHorario() {
-    const dias = new Set(horarios.map((h) => h.dia_semana));
-    const diaLibre = [1, 2, 3, 4, 5, 6, 0].find((d) => !dias.has(d)) ?? 1;
-    setHorarios([
-      ...horarios,
-      { dia_semana: diaLibre, hora_inicio: "09:00", hora_fin: "18:00" },
-    ]);
+    const hueco = primerHuecoLibre(horarios);
+    if (!hueco) {
+      setError(
+        "No quedan espacios libres en la semana. Quitá o acortá un horario primero.",
+      );
+      return;
+    }
+    setHorarios((prev) => [...prev, hueco]);
   }
 
   async function crearServicio() {
-    limpiar();
+    limpiarAvisos();
+    if (!duracionValida(nuevaDuracion)) {
+      setError("La duración debe estar entre 5 y 720 minutos.");
+      return;
+    }
     try {
       const s = await api.servicioCrear(nuevoServicio, nuevaDuracion);
       setMensaje(`Servicio "${s.nombre}" creado.`);
       setNuevoServicio("");
       setNuevaDuracion(30);
-      await recargarServicios();
+      setServicios((prev) => [...prev, s]);
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
   async function guardarServicio(s: Servicio) {
-    limpiar();
+    limpiarAvisos();
+    if (!duracionValida(s.duracion_min)) {
+      setError("La duración debe estar entre 5 y 720 minutos.");
+      return;
+    }
     try {
       await api.servicioActualizar(s.id, s.nombre, s.duracion_min, s.activo);
       setMensaje("Servicio guardado.");
-      await recargarServicios();
+      // el estado local ya tiene los valores editados: no hace falta re-fetch
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
   async function eliminarServicio(s: Servicio) {
-    limpiar();
+    limpiarAvisos();
     try {
       await api.servicioEliminar(s.id);
       setMensaje(`Servicio "${s.nombre}" eliminado.`);
-      await recargarServicios();
+      setServicios((prev) => prev.filter((x) => x.id !== s.id));
     } catch (e) {
-      mostrarError(e);
+      setError(mensajeError(e));
     }
   }
 
@@ -283,11 +381,15 @@ export default function Profesionales() {
               </label>
 
               <h3>Horarios semanales</h3>
-              {horarios.length === 0 && (
+              {cargandoHorarios && <p className="vacio">Cargando horarios…</p>}
+              {!cargandoHorarios && horarios.length === 0 && (
                 <p className="vacio">Sin horarios cargados.</p>
               )}
               {horarios.map((h, i) => (
-                <div className="fila-horario" key={i}>
+                <div
+                  className="fila-horario"
+                  key={`${h.dia_semana}-${h.hora_inicio}-${h.hora_fin}-${i}`}
+                >
                   <select
                     value={h.dia_semana}
                     onChange={(e) => {
@@ -338,22 +440,25 @@ export default function Profesionales() {
                 <button className="btn btn-primario" onClick={() => void guardarFicha()}>
                   Guardar ficha
                 </button>
-                <button className="btn btn-primario" onClick={() => void guardarHorarios()}>
+                <button
+                  className="btn btn-primario"
+                  disabled={cargandoHorarios}
+                  onClick={() => void guardarHorarios()}
+                >
                   Guardar horarios
                 </button>
                 <button
                   className="btn btn-peligro"
                   onClick={() => {
-                    if (confirmaProf === seleccion) {
-                      setConfirmaProf(null);
+                    if (confProf.armado === seleccion) {
+                      confProf.limpiar();
                       void eliminarProfesional();
                     } else {
-                      setConfirmaProf(seleccion);
-                      window.setTimeout(() => setConfirmaProf(null), 4000);
+                      confProf.armar(seleccion);
                     }
                   }}
                 >
-                  {confirmaProf === seleccion ? "¿Seguro?" : "Eliminar"}
+                  {confProf.armado === seleccion ? "¿Seguro?" : "Eliminar"}
                 </button>
               </div>
             </>
@@ -381,9 +486,12 @@ export default function Profesionales() {
             max={720}
             step={5}
             aria-label="Duración en minutos"
-            value={nuevaDuracion}
-            onChange={(e) => setNuevaDuracion(Number(e.currentTarget.value))}
-            title="Duración en minutos"
+            value={Number.isFinite(nuevaDuracion) ? nuevaDuracion : ""}
+            onChange={(e) =>
+              setNuevaDuracion(
+                e.currentTarget.value === "" ? Number.NaN : Number(e.currentTarget.value),
+              )
+            }
           />
           <span className="unidad">min</span>
           <button className="btn" type="submit">
@@ -400,6 +508,7 @@ export default function Profesionales() {
               <input
                 className="input-nombre"
                 value={s.nombre}
+                aria-label="Nombre del servicio"
                 onChange={(e) =>
                   setServicios(
                     servicios.map((x) =>
@@ -415,12 +524,18 @@ export default function Profesionales() {
                 max={720}
                 step={5}
                 aria-label="Duración en minutos"
-                value={s.duracion_min}
+                value={Number.isFinite(s.duracion_min) ? s.duracion_min : ""}
                 onChange={(e) =>
                   setServicios(
                     servicios.map((x) =>
                       x.id === s.id
-                        ? { ...x, duracion_min: Number(e.currentTarget.value) }
+                        ? {
+                            ...x,
+                            duracion_min:
+                              e.currentTarget.value === ""
+                                ? Number.NaN
+                                : Number(e.currentTarget.value),
+                          }
                         : x,
                     ),
                   )
@@ -448,16 +563,15 @@ export default function Profesionales() {
                 <button
                   className="btn btn-peligro"
                   onClick={() => {
-                    if (confirmaServ === s.id) {
-                      setConfirmaServ(null);
+                    if (confServ.armado === s.id) {
+                      confServ.limpiar();
                       void eliminarServicio(s);
                     } else {
-                      setConfirmaServ(s.id);
-                      window.setTimeout(() => setConfirmaServ(null), 4000);
+                      confServ.armar(s.id);
                     }
                   }}
                 >
-                  {confirmaServ === s.id ? "¿Seguro?" : "Eliminar"}
+                  {confServ.armado === s.id ? "¿Seguro?" : "Eliminar"}
                 </button>
               </div>
             </li>

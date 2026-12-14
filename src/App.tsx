@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { api, mensajeError, type DbInfo } from "./api";
 import Profesionales from "./sections/Profesionales";
 import "./App.css";
-
-type DbInfo = {
-  db_path: string;
-  tablas: number;
-  migracion: number;
-};
 
 const SECCIONES = [
   { id: "panel", etiqueta: "Panel" },
@@ -24,9 +18,10 @@ function Panel() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    invoke<DbInfo>("db_info")
+    api
+      .dbInfo()
       .then(setDb)
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(mensajeError(e)));
   }, []);
 
   return (

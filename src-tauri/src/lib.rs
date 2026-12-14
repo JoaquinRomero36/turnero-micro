@@ -25,7 +25,8 @@ pub struct DbInfo {
 async fn db_info(state: tauri::State<'_, DbState>) -> Result<DbInfo, String> {
     let tablas: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM sqlite_master
-         WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+         WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+           AND name <> '_sqlx_migrations'",
     )
     .fetch_one(&state.pool)
     .await
