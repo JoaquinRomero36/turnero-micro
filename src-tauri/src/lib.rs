@@ -1,4 +1,6 @@
+mod commands;
 mod db;
+mod models;
 
 use std::path::PathBuf;
 
@@ -62,7 +64,19 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![db_info])
+        .invoke_handler(tauri::generate_handler![
+            db_info,
+            commands::profesional_listar,
+            commands::profesional_crear,
+            commands::profesional_actualizar,
+            commands::profesional_eliminar,
+            commands::horario_listar,
+            commands::horario_reemplazar,
+            commands::servicio_listar,
+            commands::servicio_crear,
+            commands::servicio_actualizar,
+            commands::servicio_eliminar,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -4,9 +4,9 @@ Mini-app de escritorio para gestionar turnos en peluquerías, barberías, consul
 centros de estética. Corre 100% local en la computadora del negocio: sin servidor, sin
 internet, sin cuentas.
 
-**Estado:** Fase 1 (setup) — esquema de base de datos y wiring Rust ↔ React verificados.
-Fases pendientes: CRUD de profesionales/horarios, agenda y turnos, panel administrativo,
-instalador.
+**Estado:** Fase 2 ✅ — CRUD de profesionales, horarios y servicios, verificado
+end-to-end (UI real → Rust → SQLite). Pendientes: agenda y turnos (fase 3),
+panel administrativo y recordatorios (fase 4), instalador (fase 5).
 
 ## Requisitos
 

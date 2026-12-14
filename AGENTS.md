@@ -28,21 +28,32 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 ## Arquitectura
 
 - `src-tauri/src/lib.rs` — setup: crea la DB en el app-data dir, la registra como
-  Tauri state, expone commands (`db_info`). Los commands van en `generate_handler![]`.
+  Tauri state, registra todos los commands en `generate_handler![]`.
+- `src-tauri/src/models.rs` — structs serde/`FromRow` (espejo del esquema SQL).
+- `src-tauri/src/commands.rs` — CRUD + validaciones en funciones que toman
+  `&SqlitePool` (testables sin Tauri); abajo los wrappers `#[tauri::command]`.
+  Los tests viven en el mismo archivo.
 - `src-tauri/src/db.rs` — pool sqlx + `sqlx::migrate!("./migrations")`. Tests con
   `init_memory_db()`.
 - `src-tauri/migrations/*.sql` — migraciones embebidas en el binario. **Nunca**
   alterar una migración ya aplicada en producción; agregar un archivo nuevo.
-- `src/` — frontend React (Vite). Habla con Rust vía `invoke("comando", {...})`
-  importado de `@tauri-apps/api/core`.
-- `src/App.tsx` — shell con nav (Panel, Agenda, Profesionales, Clientes, Configuración);
-  hoy solo muestra el estado de la DB. Las secciones se implementan en las fases 2-4.
+- `src/api.ts` — tipos + wrappers de `invoke` de todo el frontend. Un solo lugar.
+- `src/App.tsx` — nav con las 5 secciones (Panel, Agenda, Profesionales, Clientes,
+  Configuración); render por `useState`, sin router.
+- `src/sections/Profesionales.tsx` — sección fase 2 (CRUD profesionales + horarios
+  + servicios). Las demás secciones son placeholders hasta las fases 3-4.
 
-## Convención de datos (SQLite)
+## Convención de comandos y datos
 
+- Commands Rust: `entidad_accion` (`profesional_crear`, `horario_reemplazar`…).
+  **Argumentos JS en camelCase** (`profesionalId`, `duracionMin`) — convención de
+  Tauri; **structs serializados en snake_case** (`dia_semana`, `hora_inicio`).
 - Fechas `YYYY-MM-DD`, horas `HH:MM`, todo TEXT.
 - `turnos.estado` restringido por CHECK: pendiente/confirmado/atendido/cancelado/ausente.
 - `horarios.dia_semana`: 0 = domingo … 6 = sábado.
+- Bajas en la UI: **confirmación en dos clicks** (Eliminar → "¿Seguro?"), sin
+  `window.confirm`. Errores/mensajes en banners, nunca `alert`.
+- Eliminar entidad con turnos asociados → el backend rechaza y sugiere desactivar.
 - La DB vive en `%APPDATA%\com.turnero.micro\turnero.db` (nombre = identifier de
   `tauri.conf.json`; nunca junto al .exe: `Program Files` no es escribible).
   Backup = copiar ese archivo.
@@ -52,12 +63,18 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 - SQLite `:memory:` + pool = cada conexión crea una DB vacía nueva. Los tests usan
   `max_connections(1)` por esto — no "arreglar" el pool quítandole el límite.
 - `create-tauri-app` borra archivos sueltos del repo con `-f` (pasó con AGENTS.md).
-- Compilación Rust inicial: ~4 min. Cambios incrementales: ~25s.
+- Compilación Rust inicial: ~4 min. Cambios incrementales: ~25-60s.
+- Si automatizás la ventana con PowerShell/UIA: los `.ps1` **necesitan BOM UTF-8**
+  si tienen acentos (PowerShell 5.1 lee sin BOM como ANSI y rompe los strings);
+  `input[type=number]` es `ControlType.Spinner` (no `Edit`) y las filas fuera de
+  pantalla necesitan `ScrollItemPattern.ScrollIntoView()` antes de hacer click.
+- `npm run tauri dev` necesita `%USERPROFILE%\.cargo\bin` en el PATH (rustup se
+  instaló vía winget; una sesión de terminal nueva lo resuelve sola).
 
 ## Fases
 
 1. ✅ Setup: scaffold, DB + migraciones, wiring, tests
-2. CRUD profesionales, horarios, servicios
+2. ✅ CRUD profesionales, horarios y servicios (10 tests Rust + E2E por UI)
 3. Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
 4. Panel administrativo + recordatorios in-app
 5. Instalador (`npm run tauri build`) + README para el cliente
