@@ -1,26 +1,63 @@
 # AGENTS.md
 
-## Status: empty project (git repo initialized)
+## Qué es
 
-No source code, manifests, or config yet. There is no build, lint, typecheck, or test
-command to run. Do not infer a stack or generate scaffolding without being asked.
+Turnero: mini-app de escritorio (Tauri v2) para gestionar turnos en peluquerías,
+barberías, consultorios y centros de estética. Corre 100% local en la PC del negocio —
+sin servidor, sin internet. El dueño anota a mano los turnos que llegan por teléfono.
 
-- Remote: `origin` → `https://github.com/JoaquinRomero36/turnero-micro` (private)
-- Default branch: `main`
+Español en toda la UI y los mensajes. Sin moneda/precios.
 
-## Context
+## Comandos (verificados)
 
-- Part of the `micro-apps` workspace alongside sibling projects `menu-qr-micro` and
-  `taller-micro` (same parent directory). They are separate projects, not packages of
-  this repo — do not modify them from here.
-- Expected to become "turnero" (appointment/queue-ticket) micro-app, but nothing is
-  defined yet.
+```bash
+npm install              # una vez
+npm run tauri dev        # dev: Vite + compila Rust + abre ventana
+npm run build            # typecheck (tsc) + build de Vite
 
-## When code appears
+cd src-tauri
+cargo fmt --check        # formato — corregir con `cargo fmt`
+cargo clippy --all-targets
+cargo test               # tests de Rust
+```
 
-Re-read this file and update it with the verified facts that matter:
+Orden de verificación: `cargo fmt --check → cargo clippy → cargo test → npm run build`.
+`npm run tauri dev` necesita `%USERPROFILE%\.cargo\bin` en el PATH (rustup se instaló
+vía winget; una sesión de terminal nueva lo resuelve sola).
 
-- exact install/dev/build/test/lint/typecheck commands (from package manifests or CI,
-  not guesses)
-- real entrypoints and directory ownership
-- any codegen, migrations, env loading, or required local services
+## Arquitectura
+
+- `src-tauri/src/lib.rs` — setup: crea la DB en el app-data dir, la registra como
+  Tauri state, expone commands (`db_info`). Los commands van en `generate_handler![]`.
+- `src-tauri/src/db.rs` — pool sqlx + `sqlx::migrate!("./migrations")`. Tests con
+  `init_memory_db()`.
+- `src-tauri/migrations/*.sql` — migraciones embebidas en el binario. **Nunca**
+  alterar una migración ya aplicada en producción; agregar un archivo nuevo.
+- `src/` — frontend React (Vite). Habla con Rust vía `invoke("comando", {...})`
+  importado de `@tauri-apps/api/core`.
+- `src/App.tsx` — shell con nav (Panel, Agenda, Profesionales, Clientes, Configuración);
+  hoy solo muestra el estado de la DB. Las secciones se implementan en las fases 2-4.
+
+## Convención de datos (SQLite)
+
+- Fechas `YYYY-MM-DD`, horas `HH:MM`, todo TEXT.
+- `turnos.estado` restringido por CHECK: pendiente/confirmado/atendido/cancelado/ausente.
+- `horarios.dia_semana`: 0 = domingo … 6 = sábado.
+- La DB vive en `%APPDATA%\com.turnero.micro\turnero.db` (nombre = identifier de
+  `tauri.conf.json`; nunca junto al .exe: `Program Files` no es escribible).
+  Backup = copiar ese archivo.
+
+## Quirks
+
+- SQLite `:memory:` + pool = cada conexión crea una DB vacía nueva. Los tests usan
+  `max_connections(1)` por esto — no "arreglar" el pool quítandole el límite.
+- `create-tauri-app` borra archivos sueltos del repo con `-f` (pasó con AGENTS.md).
+- Compilación Rust inicial: ~4 min. Cambios incrementales: ~25s.
+
+## Fases
+
+1. ✅ Setup: scaffold, DB + migraciones, wiring, tests
+2. CRUD profesionales, horarios, servicios
+3. Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
+4. Panel administrativo + recordatorios in-app
+5. Instalador (`npm run tauri build`) + README para el cliente

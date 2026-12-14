@@ -1,0 +1,110 @@
+:root {
+  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: #1a1a1a;
+  background-color: #f4f5f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  user-select: none;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e4e8;
+}
+
+.topbar h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-item {
+  padding: 6px 14px;
+  border-radius: 8px;
+  color: #5b616e;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.nav-item.activa {
+  background: #eef2ff;
+  color: #3949c8;
+  font-weight: 500;
+}
+
+.nav-item:hover:not(.activa) {
+  background: #f0f1f4;
+}
+
+.contenido {
+  padding: 28px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-content: start;
+}
+
+.tarjeta {
+  background: #ffffff;
+  border: 1px solid #e2e4e8;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.tarjeta h2 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  margin-bottom: 12px;
+}
+
+.tarjeta ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.tarjeta code {
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.tarjeta.pendiente p {
+  color: #5b616e;
+  font-size: 14px;
+}
+
+.error {
+  color: #c0392b;
+  font-size: 14px;
+}
