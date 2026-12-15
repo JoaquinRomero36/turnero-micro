@@ -38,8 +38,8 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 - `src-tauri/migrations/*.sql` — migraciones embebidas en el binario. **Nunca**
   alterar una migración ya aplicada en producción; agregar un archivo nuevo.
 - `src/api.ts` — tipos + wrappers de `invoke` de todo el frontend. Un solo lugar.
-- `src/App.tsx` — nav con las 6 secciones (Panel, Agenda, Profesionales, Clientes,
-  Recordatorios, Configuración); render por `useState`, sin router. El Panel
+- `src/App.tsx` — nav con las 6 secciones (Agenda, Recordatorios, Clientes,
+  Profesionales, Panel, Configuración); render por `useState`, sin router. El Panel
   muestra el resumen administrativo (`panel_resumen`). Configuración sigue como
   placeholder hasta la fase 5.
 - `src/sections/Profesionales.tsx` — sección fase 2 (CRUD profesionales +

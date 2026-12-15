@@ -12,11 +12,11 @@ import Recordatorios from "./sections/Recordatorios";
 import "./App.css";
 
 const SECCIONES = [
-  { id: "panel", etiqueta: "Panel" },
   { id: "agenda", etiqueta: "Agenda" },
-  { id: "profesionales", etiqueta: "Profesionales" },
-  { id: "clientes", etiqueta: "Clientes" },
   { id: "recordatorios", etiqueta: "Recordatorios" },
+  { id: "clientes", etiqueta: "Clientes" },
+  { id: "profesionales", etiqueta: "Profesionales" },
+  { id: "panel", etiqueta: "Panel" },
   { id: "config", etiqueta: "Configuración" },
 ] as const;
 
