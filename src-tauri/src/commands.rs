@@ -984,11 +984,31 @@ pub const ESTADOS_TURNO: [&str; 5] = [
     "ausente",
 ];
 
+/// Fecha local de hoy (YYYY-MM-DD) según SQLite, para reglas que dependen del día.
+async fn fecha_hoy_local(pool: &SqlitePool) -> Result<String, String> {
+    sqlx::query_scalar::<_, String>("SELECT date('now', 'localtime')")
+        .fetch_one(pool)
+        .await
+        .map_err(err)
+}
+
 pub async fn cambiar_estado_turno(
     pool: &SqlitePool,
     id: i64,
     estado: &str,
     motivo: Option<&str>,
+) -> Result<(), String> {
+    let hoy = fecha_hoy_local(pool).await?;
+    aplicar_cambio_estado(pool, id, estado, motivo, &hoy).await
+}
+
+/// Aplica un cambio de estado tomando `hoy` como fecha local (testeable sin reloj real).
+async fn aplicar_cambio_estado(
+    pool: &SqlitePool,
+    id: i64,
+    estado: &str,
+    motivo: Option<&str>,
+    hoy: &str,
 ) -> Result<(), String> {
     if !ESTADOS_TURNO.contains(&estado) {
         return Err(format!("Estado inválido: \"{estado}\"."));
@@ -1006,19 +1026,25 @@ pub async fn cambiar_estado_turno(
         None
     };
 
-    let estado_actual: Option<String> =
-        sqlx::query_scalar("SELECT estado FROM turnos WHERE id = ?")
+    let actual: Option<(String, String)> =
+        sqlx::query_as("SELECT estado, fecha FROM turnos WHERE id = ?")
             .bind(id)
             .fetch_optional(pool)
             .await
             .map_err(err)?;
-    let estado_actual = estado_actual.ok_or("Turno no encontrado.")?;
+    let (estado_actual, fecha) = actual.ok_or("Turno no encontrado.")?;
 
     if estado_actual == "atendido" && estado != "atendido" {
         return Err("Un turno ya atendido no se puede modificar.".into());
     }
     if estado_actual == "cancelado" && estado != "pendiente" {
         return Err("El turno está cancelado: solo se puede reactivar.".into());
+    }
+    // solo se puede marcar como atendido el mismo día en que está agendado
+    if estado == "atendido" && estado_actual != "atendido" && fecha != hoy {
+        return Err(
+            "Solo se puede marcar como atendido un turno el mismo día en que está agendado.".into(),
+        );
     }
     if estado_actual == "cancelado" && estado == "pendiente" {
         // reactivar vuelve a ocupar el horario: revalidar disponibilidad
@@ -1972,7 +1998,7 @@ mod tests {
         assert_eq!(movido.hora, "10:30");
 
         // atendido no se reprograma
-        cambiar_estado_turno(&pool, a.id, "atendido", None)
+        aplicar_cambio_estado(&pool, a.id, "atendido", None, "2026-12-14")
             .await
             .unwrap();
         let e = actualizar_turno(
@@ -2514,7 +2540,7 @@ mod tests {
         cambiar_estado_turno(&pool, t.id, "pendiente", None)
             .await
             .unwrap();
-        cambiar_estado_turno(&pool, t.id, "atendido", None)
+        aplicar_cambio_estado(&pool, t.id, "atendido", None, "2026-12-14")
             .await
             .unwrap();
         let e = cambiar_estado_turno(&pool, t.id, "cancelado", Some("tarde"))
@@ -2522,6 +2548,50 @@ mod tests {
             .unwrap_err();
         assert!(e.contains("atendido"), "error inesperado: {e}");
         let e = cambiar_estado_turno(&pool, t.id, "pendiente", None)
+            .await
+            .unwrap_err();
+        assert!(e.contains("atendido"), "error inesperado: {e}");
+    }
+
+    #[tokio::test]
+    async fn atender_solo_el_mismo_dia_del_turno() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+        let t = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+
+        // atender otro día (antes o después) se rechaza y no cambia el estado
+        for hoy in ["2026-12-13", "2026-12-15"] {
+            let e = aplicar_cambio_estado(&pool, t.id, "atendido", None, hoy)
+                .await
+                .unwrap_err();
+            assert!(e.contains("mismo día"), "error inesperado: {e}");
+            assert_eq!(
+                obtener_turno(&pool, t.id).await.unwrap().estado,
+                "pendiente"
+            );
+        }
+
+        // el resto de las acciones sí se permiten cualquier día
+        aplicar_cambio_estado(&pool, t.id, "confirmado", None, "2026-12-10")
+            .await
+            .unwrap();
+        aplicar_cambio_estado(&pool, t.id, "ausente", None, "2026-12-20")
+            .await
+            .unwrap();
+
+        // el mismo día del turno sí se puede atender
+        aplicar_cambio_estado(&pool, t.id, "atendido", None, "2026-12-14")
+            .await
+            .unwrap();
+        assert_eq!(obtener_turno(&pool, t.id).await.unwrap().estado, "atendido");
+
+        // ya atendido: volver a marcar atendido no falla, pero no se puede revertir
+        aplicar_cambio_estado(&pool, t.id, "atendido", None, "2026-12-15")
+            .await
+            .unwrap();
+        let e = aplicar_cambio_estado(&pool, t.id, "pendiente", None, "2026-12-14")
             .await
             .unwrap_err();
         assert!(e.contains("atendido"), "error inesperado: {e}");

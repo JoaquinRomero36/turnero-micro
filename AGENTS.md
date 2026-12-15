@@ -61,6 +61,9 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
   Tauri; **structs serializados en snake_case** (`dia_semana`, `hora_inicio`).
 - Fechas `YYYY-MM-DD`, horas `HH:MM`, todo TEXT.
 - `turnos.estado` restringido por CHECK: pendiente/confirmado/atendido/cancelado/ausente.
+- Marcar un turno como **atendido** solo se permite el mismo día agendado: se valida en
+  backend contra la fecha local (`date('now','localtime')`) y la UI oculta el botón
+  "Atender" en otros días. Las demás acciones no dependen del día.
 - `horarios.dia_semana`: 0 = domingo … 6 = sábado.
 - Bajas en la UI: **confirmación en dos clicks** (Eliminar → "¿Seguro?"), sin
   `window.confirm`. Errores/mensajes en banners, nunca `alert`.

@@ -857,14 +857,15 @@ export default function Agenda() {
                         )}
                         {(t.estado === "pendiente" ||
                           t.estado === "confirmado" ||
-                          t.estado === "ausente") && (
-                          <button
-                            className="btn btn-chico"
-                            onClick={() => void cambiarEstado(t, "atendido")}
-                          >
-                            Atender
-                          </button>
-                        )}
+                          t.estado === "ausente") &&
+                          t.fecha === h && (
+                            <button
+                              className="btn btn-chico"
+                              onClick={() => void cambiarEstado(t, "atendido")}
+                            >
+                              Atender
+                            </button>
+                          )}
                         {(t.estado === "pendiente" ||
                           t.estado === "confirmado" ||
                           t.estado === "ausente") && (
