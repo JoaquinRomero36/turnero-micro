@@ -82,6 +82,7 @@ pub fn run() {
             commands::cliente_actualizar,
             commands::cliente_eliminar,
             commands::turno_listar,
+            commands::turno_rango,
             commands::turno_proximos,
             commands::turno_crear,
             commands::turno_actualizar,

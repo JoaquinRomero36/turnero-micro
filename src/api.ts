@@ -184,6 +184,10 @@ export const api = {
 
   turnoListar: (fecha: string) => invoke<TurnoDetalle[]>("turno_listar", { fecha }),
 
+  /** Turnos entre dos fechas inclusive, para el almanaque (incluye cancelados). */
+  turnoRango: (desde: string, hasta: string) =>
+    invoke<TurnoDetalle[]>("turno_rango", { desde, hasta }),
+
   /** Turnos desde `desde` (inclusive), sin cancelados. Para vincular recordatorios. */
   turnoProximos: (desde: string) => invoke<TurnoDetalle[]>("turno_proximos", { desde }),
 

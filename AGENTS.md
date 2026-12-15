@@ -46,9 +46,11 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
   horarios + servicios).
 - `src/sections/Clientes.tsx` — sección fase 3 (CRUD clientes con búsqueda y
   contador de turnos).
-- `src/sections/Agenda.tsx` — sección fase 3 (navegación de días, crear /
-  reprogramar turno, disponibilidad en vivo, estados, cancelar con motivo,
-  reactivar).
+- `src/sections/Agenda.tsx` — sección fase 3: almanaque de 5 semanas (semana
+  actual + 4, lunes a domingo) con indicadores de colores por estado, leyenda
+  `(!)` y navegación ◀ ▶ / Hoy (`turno_rango`). Click en un día o semana abre el
+  detalle y el formulario de turno (crear / reprogramar con disponibilidad en
+  vivo, estados, cancelar con motivo, reactivar).
 - `src/sections/Recordatorios.tsx` — sección fase 4 (recordatorios pendientes,
   crear recordatorio vinculado a un turno, marcar como enviado).
 
@@ -86,5 +88,5 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 2. ✅ CRUD profesionales, horarios y servicios (10 tests Rust + E2E por UI)
 3. ✅ Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
 4. ✅ Panel administrativo + recordatorios in-app (migración `0002_recordatorios.sql`,
-   33 tests Rust)
+   34 tests Rust)
 5. Instalador (`npm run tauri build`) + README para el cliente

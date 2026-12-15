@@ -454,6 +454,20 @@ fn validar_fecha(f: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Días desde una época arbitraria (algoritmo civil de Hinnant), para medir rangos.
+/// Recibe una fecha ya validada con `validar_fecha`.
+fn fecha_a_dias(f: &str) -> i64 {
+    let anio: i64 = f[..4].parse().unwrap_or(0);
+    let mes: i64 = f[5..7].parse().unwrap_or(1);
+    let dia: i64 = f[8..10].parse().unwrap_or(1);
+    let y = if mes <= 2 { anio - 1 } else { anio };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * (if mes > 2 { mes - 3 } else { mes + 9 }) + 2) / 5 + dia - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe
+}
+
 /// Fecha y hora reales en formato "YYYY-MM-DD HH:MM".
 fn validar_fecha_hora(fecha_hora: &str) -> Result<(), String> {
     if fecha_hora.len() != 16 || fecha_hora.as_bytes().get(10) != Some(&b' ') {
@@ -848,6 +862,37 @@ pub async fn listar_turnos(pool: &SqlitePool, fecha: &str) -> Result<Vec<TurnoDe
     .map_err(err)
 }
 
+/// Días máximos que puede abarcar una consulta de rango (el almanaque usa 35).
+pub const MAX_DIAS_RANGO: i64 = 370;
+
+/// Turnos entre dos fechas inclusive (incluye cancelados), ordenados por fecha y hora.
+/// Los usa el almanaque para marcar los días con turnos y mostrar el detalle.
+pub async fn listar_turnos_rango(
+    pool: &SqlitePool,
+    desde: &str,
+    hasta: &str,
+) -> Result<Vec<TurnoDetalle>, String> {
+    validar_fecha(desde)?;
+    validar_fecha(hasta)?;
+    if desde > hasta {
+        return Err("La fecha de inicio no puede ser posterior a la fecha de fin.".into());
+    }
+    let dias = fecha_a_dias(hasta) - fecha_a_dias(desde) + 1;
+    if dias > MAX_DIAS_RANGO {
+        return Err(format!(
+            "El rango no puede superar los {MAX_DIAS_RANGO} días."
+        ));
+    }
+    sqlx::query_as::<_, TurnoDetalle>(&format!(
+        "{TURNO_SQL} WHERE t.fecha >= ? AND t.fecha <= ? ORDER BY t.fecha, t.hora, t.id"
+    ))
+    .bind(desde)
+    .bind(hasta)
+    .fetch_all(pool)
+    .await
+    .map_err(err)
+}
+
 /// Próximos turnos desde una fecha (sin cancelados), para vincular recordatorios.
 pub async fn listar_turnos_proximos(
     pool: &SqlitePool,
@@ -1160,6 +1205,15 @@ pub async fn turno_listar(
     fecha: String,
 ) -> Result<Vec<TurnoDetalle>, String> {
     listar_turnos(&state.pool, &fecha).await
+}
+
+#[tauri::command]
+pub async fn turno_rango(
+    state: tauri::State<'_, DbState>,
+    desde: String,
+    hasta: String,
+) -> Result<Vec<TurnoDetalle>, String> {
+    listar_turnos_rango(&state.pool, &desde, &hasta).await
 }
 
 #[tauri::command]
@@ -2471,5 +2525,70 @@ mod tests {
             .await
             .unwrap_err();
         assert!(e.contains("atendido"), "error inesperado: {e}");
+    }
+
+    // ---------- almanaque: turnos por rango ----------
+
+    #[tokio::test]
+    async fn turnos_en_rango_por_fechas_inclusive() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+
+        // 14/12/2026 lunes, 16 miércoles, 18 viernes
+        crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+        crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-16", "11:00"))
+            .await
+            .unwrap();
+        crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-18", "09:30"))
+            .await
+            .unwrap();
+
+        // rango con bordes inclusive y orden por fecha/hora
+        let r = listar_turnos_rango(&pool, "2026-12-14", "2026-12-16")
+            .await
+            .unwrap();
+        assert_eq!(r.len(), 2);
+        assert_eq!(r[0].fecha, "2026-12-14");
+        assert_eq!(r[1].fecha, "2026-12-16");
+
+        // días intermedios sin turnos
+        let r = listar_turnos_rango(&pool, "2026-12-15", "2026-12-15")
+            .await
+            .unwrap();
+        assert!(r.is_empty());
+        let r = listar_turnos_rango(&pool, "2026-12-15", "2026-12-17")
+            .await
+            .unwrap();
+        assert_eq!(r.len(), 1, "solo el turno del 16 dentro del rango");
+
+        // un solo día
+        let r = listar_turnos_rango(&pool, "2026-12-18", "2026-12-18")
+            .await
+            .unwrap();
+        assert_eq!(r.len(), 1);
+
+        // el rango del almanaque (35 días) entra sin problema
+        let r = listar_turnos_rango(&pool, "2026-12-14", "2027-01-17")
+            .await
+            .unwrap();
+        assert_eq!(r.len(), 3);
+
+        // validaciones
+        let e = listar_turnos_rango(&pool, "2026-12-16", "2026-12-14")
+            .await
+            .unwrap_err();
+        assert!(e.contains("posterior"), "error inesperado: {e}");
+
+        let e = listar_turnos_rango(&pool, "2026-12-14", "2026-13-01")
+            .await
+            .unwrap_err();
+        assert!(e.contains("fecha"), "error inesperado: {e}");
+
+        let e = listar_turnos_rango(&pool, "2025-01-01", "2027-01-02")
+            .await
+            .unwrap_err();
+        assert!(e.contains("370"), "error inesperado: {e}");
     }
 }
