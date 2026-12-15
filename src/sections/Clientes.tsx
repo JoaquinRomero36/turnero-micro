@@ -158,6 +158,7 @@ export default function Clientes() {
           <h2>Clientes</h2>
           <form
             className="fila-alta"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void crearCliente();
@@ -165,11 +166,13 @@ export default function Clientes() {
           >
             <input
               placeholder="Nombre *"
+              maxLength={120}
               value={nuevoNombre}
               onChange={(e) => setNuevoNombre(e.currentTarget.value)}
             />
             <input
               placeholder="Teléfono"
+              maxLength={40}
               value={nuevoTelefono}
               onChange={(e) => setNuevoTelefono(e.currentTarget.value)}
             />
@@ -218,6 +221,7 @@ export default function Clientes() {
                 <label htmlFor="cliente-nombre">Nombre</label>
                 <input
                   id="cliente-nombre"
+                  maxLength={120}
                   value={borrador.nombre}
                   onChange={(e) =>
                     setBorrador({ ...borrador, nombre: e.currentTarget.value })
@@ -228,6 +232,7 @@ export default function Clientes() {
                 <label htmlFor="cliente-tel">Teléfono</label>
                 <input
                   id="cliente-tel"
+                  maxLength={40}
                   value={borrador.telefono}
                   onChange={(e) =>
                     setBorrador({ ...borrador, telefono: e.currentTarget.value })
@@ -238,6 +243,7 @@ export default function Clientes() {
                 <label htmlFor="cliente-email">Email</label>
                 <input
                   id="cliente-email"
+                  maxLength={254}
                   value={borrador.email}
                   onChange={(e) =>
                     setBorrador({ ...borrador, email: e.currentTarget.value })
@@ -249,6 +255,7 @@ export default function Clientes() {
                 <textarea
                   id="cliente-notas"
                   rows={3}
+                  maxLength={1000}
                   value={borrador.notas}
                   onChange={(e) =>
                     setBorrador({ ...borrador, notas: e.currentTarget.value })

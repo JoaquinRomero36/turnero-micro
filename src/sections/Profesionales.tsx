@@ -84,7 +84,7 @@ function primerHuecoLibre(horarios: HorarioInput[]): HorarioInput | null {
 }
 
 function duracionValida(min: number): boolean {
-  return Number.isFinite(min) && min >= 5 && min <= 720;
+  return Number.isInteger(min) && min >= 5 && min <= 720;
 }
 
 export default function Profesionales() {
@@ -302,6 +302,7 @@ export default function Profesionales() {
           <h2>Profesionales</h2>
           <form
             className="fila-alta"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void crearProfesional();
@@ -309,11 +310,13 @@ export default function Profesionales() {
           >
             <input
               placeholder="Nombre *"
+              maxLength={120}
               value={nuevoNombre}
               onChange={(e) => setNuevoNombre(e.currentTarget.value)}
             />
             <input
               placeholder="Especialidad"
+              maxLength={80}
               value={nuevaEspecialidad}
               onChange={(e) => setNuevaEspecialidad(e.currentTarget.value)}
             />
@@ -353,6 +356,7 @@ export default function Profesionales() {
                 <label htmlFor="ficha-nombre">Nombre</label>
                 <input
                   id="ficha-nombre"
+                  maxLength={120}
                   value={borrador.nombre}
                   onChange={(e) =>
                     setBorrador({ ...borrador, nombre: e.currentTarget.value })
@@ -363,6 +367,7 @@ export default function Profesionales() {
                 <label htmlFor="ficha-especialidad">Especialidad</label>
                 <input
                   id="ficha-especialidad"
+                  maxLength={80}
                   value={borrador.especialidad}
                   onChange={(e) =>
                     setBorrador({ ...borrador, especialidad: e.currentTarget.value })
@@ -470,6 +475,7 @@ export default function Profesionales() {
         <h2>Servicios</h2>
         <form
           className="fila-alta"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void crearServicio();
@@ -477,6 +483,7 @@ export default function Profesionales() {
         >
           <input
             placeholder="Nombre del servicio *"
+            maxLength={120}
             value={nuevoServicio}
             onChange={(e) => setNuevoServicio(e.currentTarget.value)}
           />
@@ -508,6 +515,7 @@ export default function Profesionales() {
               <input
                 className="input-nombre"
                 value={s.nombre}
+                maxLength={120}
                 aria-label="Nombre del servicio"
                 onChange={(e) =>
                   setServicios(

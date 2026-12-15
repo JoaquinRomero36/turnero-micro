@@ -27,6 +27,15 @@ const DIAS_PLURAL: [&str; 7] = [
     "sábados",
 ];
 
+const MAX_NOMBRE: usize = 120;
+const MAX_ESPECIALIDAD: usize = 80;
+const MAX_TELEFONO: usize = 40;
+const MAX_EMAIL: usize = 254;
+const MAX_NOTAS_CLIENTE: usize = 1000;
+const MAX_NOTAS_TURNO: usize = 500;
+const MAX_MOTIVO_CANCELACION: usize = 300;
+const MAX_MENSAJE_RECORDATORIO: usize = 500;
+
 fn err(e: sqlx::Error) -> String {
     match &e {
         sqlx::Error::Database(db) => {
@@ -51,8 +60,20 @@ fn validar_nombre(nombre: &str) -> Result<(), String> {
     if nombre.is_empty() {
         return Err("El nombre es obligatorio.".into());
     }
-    if nombre.chars().count() > 120 {
-        return Err("El nombre no puede superar los 120 caracteres.".into());
+    if nombre.chars().count() > MAX_NOMBRE {
+        return Err(format!(
+            "El nombre no puede superar los {MAX_NOMBRE} caracteres."
+        ));
+    }
+    Ok(())
+}
+
+/// Valida el largo de un campo de texto opcional (se mide ya recortado).
+fn validar_largo_opcional(valor: Option<&str>, campo: &str, max: usize) -> Result<(), String> {
+    if let Some(v) = valor {
+        if v.trim().chars().count() > max {
+            return Err(format!("{campo} no puede superar los {max} caracteres."));
+        }
     }
     Ok(())
 }
@@ -127,6 +148,24 @@ async fn existe_profesional(pool: &SqlitePool, id: i64) -> Result<bool, String> 
     Ok(n > 0)
 }
 
+/// ¿Ya existe un registro con ese nombre (sin distinguir mayúsculas ni acentos)?
+/// Se compara en Rust porque LOWER/COLLATE NOCASE de SQLite solo cubre ASCII.
+async fn nombre_repetido(
+    pool: &SqlitePool,
+    tabla: &str,
+    nombre: &str,
+    excluir_id: i64,
+) -> Result<bool, String> {
+    let nombres: Vec<String> =
+        sqlx::query_scalar(&format!("SELECT nombre FROM {tabla} WHERE id <> ?"))
+            .bind(excluir_id)
+            .fetch_all(pool)
+            .await
+            .map_err(err)?;
+    let buscado = nombre.trim().to_lowercase();
+    Ok(nombres.iter().any(|n| n.trim().to_lowercase() == buscado))
+}
+
 // ---------- profesionales ----------
 
 pub async fn listar_profesionales(pool: &SqlitePool) -> Result<Vec<Profesional>, String> {
@@ -146,15 +185,9 @@ pub async fn crear_profesional(
     especialidad: Option<&str>,
 ) -> Result<Profesional, String> {
     validar_nombre(nombre)?;
+    validar_largo_opcional(especialidad, "La especialidad", MAX_ESPECIALIDAD)?;
     let nombre = nombre.trim();
-    let repetidos: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM profesionales WHERE LOWER(nombre) = LOWER(?) AND id <> -1",
-    )
-    .bind(nombre)
-    .fetch_one(pool)
-    .await
-    .map_err(err)?;
-    if repetidos > 0 {
+    if nombre_repetido(pool, "profesionales", nombre, -1).await? {
         return Err(format!("Ya existe un profesional llamado \"{nombre}\"."));
     }
     let especialidad = especialidad.map(str::trim).filter(|s| !s.is_empty());
@@ -178,16 +211,9 @@ pub async fn actualizar_profesional(
     activo: bool,
 ) -> Result<(), String> {
     validar_nombre(nombre)?;
+    validar_largo_opcional(especialidad, "La especialidad", MAX_ESPECIALIDAD)?;
     let nombre = nombre.trim();
-    let repetidos: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM profesionales WHERE LOWER(nombre) = LOWER(?) AND id <> ?",
-    )
-    .bind(nombre)
-    .bind(id)
-    .fetch_one(pool)
-    .await
-    .map_err(err)?;
-    if repetidos > 0 {
+    if nombre_repetido(pool, "profesionales", nombre, id).await? {
         return Err(format!("Ya existe otro profesional llamado \"{nombre}\"."));
     }
     let especialidad = especialidad.map(str::trim).filter(|s| !s.is_empty());
@@ -313,14 +339,7 @@ pub async fn crear_servicio(
     validar_nombre(nombre)?;
     validar_duracion(duracion_min)?;
     let nombre = nombre.trim();
-    let repetidos: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM servicios WHERE LOWER(nombre) = LOWER(?) AND id <> -1",
-    )
-    .bind(nombre)
-    .fetch_one(pool)
-    .await
-    .map_err(err)?;
-    if repetidos > 0 {
+    if nombre_repetido(pool, "servicios", nombre, -1).await? {
         return Err(format!("Ya existe un servicio llamado \"{nombre}\"."));
     }
     sqlx::query_as::<_, Servicio>(
@@ -345,15 +364,7 @@ pub async fn actualizar_servicio(
     validar_nombre(nombre)?;
     validar_duracion(duracion_min)?;
     let nombre = nombre.trim();
-    let repetidos: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM servicios WHERE LOWER(nombre) = LOWER(?) AND id <> ?",
-    )
-    .bind(nombre)
-    .bind(id)
-    .fetch_one(pool)
-    .await
-    .map_err(err)?;
-    if repetidos > 0 {
+    if nombre_repetido(pool, "servicios", nombre, id).await? {
         return Err(format!("Ya existe otro servicio llamado \"{nombre}\"."));
     }
     let res =
@@ -443,6 +454,20 @@ fn validar_fecha(f: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Fecha y hora reales en formato "YYYY-MM-DD HH:MM".
+fn validar_fecha_hora(fecha_hora: &str) -> Result<(), String> {
+    if fecha_hora.len() != 16 || fecha_hora.as_bytes().get(10) != Some(&b' ') {
+        return Err(
+            "La fecha y hora debe tener formato AAAA-MM-DD HH:MM (ej: 2026-12-14 09:45).".into(),
+        );
+    }
+    validar_fecha(&fecha_hora[..10])?;
+    if !es_hora_valida(&fecha_hora[11..]) {
+        return Err("La hora del recordatorio debe ser HH:MM válida (00:00 a 23:59).".into());
+    }
+    Ok(())
+}
+
 /// Día de la semana de una fecha ya válida: 0 = domingo … 6 = sábado.
 /// (Sakamoto — sin dependencias.)
 fn dia_semana(fecha: &str) -> i64 {
@@ -484,6 +509,42 @@ async fn duracion_turno(pool: &SqlitePool, servicio_id: Option<i64>) -> Result<i
     }
 }
 
+/// Rechaza servicios inactivos para turnos nuevos. Al reprogramar un turno
+/// existente se permite conservar el servicio que ya tenía asignado.
+async fn validar_servicio_activo(
+    pool: &SqlitePool,
+    servicio_id: Option<i64>,
+    excluir: Option<i64>,
+) -> Result<(), String> {
+    let Some(sid) = servicio_id else {
+        return Ok(());
+    };
+    let servicio: Option<(String, bool)> =
+        sqlx::query_as("SELECT nombre, activo FROM servicios WHERE id = ?")
+            .bind(sid)
+            .fetch_optional(pool)
+            .await
+            .map_err(err)?;
+    let (nombre, activo) = servicio.ok_or("Servicio no encontrado.")?;
+    if activo {
+        return Ok(());
+    }
+    if let Some(id_turno) = excluir {
+        let actual: Option<Option<i64>> =
+            sqlx::query_scalar("SELECT servicio_id FROM turnos WHERE id = ?")
+                .bind(id_turno)
+                .fetch_optional(pool)
+                .await
+                .map_err(err)?;
+        if actual.flatten() == Some(sid) {
+            return Ok(());
+        }
+    }
+    Err(format!(
+        "{nombre} está inactivo: no se puede usar en turnos nuevos."
+    ))
+}
+
 // ---------- clientes ----------
 
 const CLIENTE_SQL: &str = "SELECT c.id, c.nombre, c.telefono, c.email, c.notas,
@@ -504,10 +565,33 @@ fn normalizar_contacto(v: Option<&str>) -> Option<String> {
 }
 
 fn validar_email(email: Option<&str>) -> Result<(), String> {
-    if let Some(e) = email {
-        if !e.contains('@') || e.starts_with('@') || e.ends_with('@') {
-            return Err(format!("\"{e}\" no es un email válido."));
-        }
+    let Some(e) = email.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(());
+    };
+    if e.chars().count() > MAX_EMAIL {
+        return Err(format!(
+            "El email no puede superar los {MAX_EMAIL} caracteres."
+        ));
+    }
+    let invalido = || format!("\"{e}\" no es un email válido.");
+    if e.chars().any(char::is_whitespace) {
+        return Err(invalido());
+    }
+    let mut partes = e.split('@');
+    let local = partes.next().unwrap_or("");
+    let dominio = partes.next().unwrap_or("");
+    if local.is_empty()
+        || dominio.is_empty()
+        || partes.next().is_some()
+        || local.starts_with('.')
+        || local.ends_with('.')
+        || local.contains("..")
+        || !dominio.contains('.')
+        || dominio.starts_with('.')
+        || dominio.ends_with('.')
+        || dominio.contains("..")
+    {
+        return Err(invalido());
     }
     Ok(())
 }
@@ -557,7 +641,9 @@ pub async fn crear_cliente(
     notas: Option<&str>,
 ) -> Result<Cliente, String> {
     validar_nombre(nombre)?;
+    validar_largo_opcional(telefono, "El teléfono", MAX_TELEFONO)?;
     validar_email(email)?;
+    validar_largo_opcional(notas, "Las notas", MAX_NOTAS_CLIENTE)?;
     let res =
         sqlx::query("INSERT INTO clientes (nombre, telefono, email, notas) VALUES (?, ?, ?, ?)")
             .bind(nombre.trim())
@@ -579,7 +665,9 @@ pub async fn actualizar_cliente(
     notas: Option<&str>,
 ) -> Result<Cliente, String> {
     validar_nombre(nombre)?;
+    validar_largo_opcional(telefono, "El teléfono", MAX_TELEFONO)?;
     validar_email(email)?;
+    validar_largo_opcional(notas, "Las notas", MAX_NOTAS_CLIENTE)?;
     let res = sqlx::query(
         "UPDATE clientes SET nombre = ?, telefono = ?, email = ?, notas = ? WHERE id = ?",
     )
@@ -656,6 +744,7 @@ async fn validar_turno(
         return Err("Cliente no encontrado.".into());
     }
 
+    validar_servicio_activo(pool, turno.servicio_id, excluir).await?;
     let dur = duracion_turno(pool, turno.servicio_id).await?;
     validar_duracion(dur)?;
     let fin = inicio + dur;
@@ -776,6 +865,11 @@ pub async fn listar_turnos_proximos(
 }
 
 pub async fn crear_turno(pool: &SqlitePool, turno: &TurnoInput) -> Result<TurnoDetalle, String> {
+    validar_largo_opcional(
+        turno.notas.as_deref(),
+        "Las notas del turno",
+        MAX_NOTAS_TURNO,
+    )?;
     validar_turno(pool, turno, None).await?;
     let res = sqlx::query(
         "INSERT INTO turnos (profesional_id, cliente_id, servicio_id, fecha, hora, notas)
@@ -810,6 +904,11 @@ pub async fn actualizar_turno(
     if estado == "cancelado" {
         return Err("El turno está cancelado: primero reactivalo y después reprogramalo.".into());
     }
+    validar_largo_opcional(
+        turno.notas.as_deref(),
+        "Las notas del turno",
+        MAX_NOTAS_TURNO,
+    )?;
     validar_turno(pool, turno, Some(id)).await?;
     let res = sqlx::query(
         "UPDATE turnos SET profesional_id = ?, cliente_id = ?, servicio_id = ?,
@@ -850,12 +949,60 @@ pub async fn cambiar_estado_turno(
         return Err(format!("Estado inválido: \"{estado}\"."));
     }
     let motivo = motivo.map(str::trim).filter(|s| !s.is_empty());
+    validar_largo_opcional(
+        motivo,
+        "El motivo de la cancelación",
+        MAX_MOTIVO_CANCELACION,
+    )?;
     // el motivo solo se guarda (y se exige) al cancelar
     let motivo = if estado == "cancelado" {
         Some(motivo.ok_or("Indicá el motivo de la cancelación.")?)
     } else {
         None
     };
+
+    let estado_actual: Option<String> =
+        sqlx::query_scalar("SELECT estado FROM turnos WHERE id = ?")
+            .bind(id)
+            .fetch_optional(pool)
+            .await
+            .map_err(err)?;
+    let estado_actual = estado_actual.ok_or("Turno no encontrado.")?;
+
+    if estado_actual == "atendido" && estado != "atendido" {
+        return Err("Un turno ya atendido no se puede modificar.".into());
+    }
+    if estado_actual == "cancelado" && estado != "pendiente" {
+        return Err("El turno está cancelado: solo se puede reactivar.".into());
+    }
+    if estado_actual == "cancelado" && estado == "pendiente" {
+        // reactivar vuelve a ocupar el horario: revalidar disponibilidad
+        let (profesional_id, cliente_id, servicio_id, fecha, hora, notas): (
+            i64,
+            i64,
+            Option<i64>,
+            String,
+            String,
+            Option<String>,
+        ) = sqlx::query_as(
+            "SELECT profesional_id, cliente_id, servicio_id, fecha, hora, notas
+             FROM turnos WHERE id = ?",
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
+        .map_err(err)?;
+        let input = TurnoInput {
+            profesional_id,
+            cliente_id,
+            servicio_id,
+            fecha,
+            hora,
+            notas,
+        };
+        validar_turno(pool, &input, Some(id)).await?;
+    }
+
     let res = sqlx::query(
         "UPDATE turnos SET estado = ?, motivo_cancelacion = ?, actualizado_en = datetime('now')
          WHERE id = ?",
@@ -1084,14 +1231,26 @@ pub async fn crear_recordatorio(
     pool: &SqlitePool,
     recordatorio: &RecordatorioInput,
 ) -> Result<Recordatorio, String> {
-    // validar que el turno exista
-    let existe: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM turnos WHERE id = ?")
+    let mensaje = recordatorio.mensaje.trim();
+    if mensaje.is_empty() {
+        return Err("Escribí el mensaje del recordatorio.".into());
+    }
+    if mensaje.chars().count() > MAX_MENSAJE_RECORDATORIO {
+        return Err(format!(
+            "El mensaje del recordatorio no puede superar los {MAX_MENSAJE_RECORDATORIO} caracteres."
+        ));
+    }
+    validar_fecha_hora(&recordatorio.fecha_hora)?;
+
+    // validar que el turno exista y no esté cancelado
+    let estado: Option<String> = sqlx::query_scalar("SELECT estado FROM turnos WHERE id = ?")
         .bind(recordatorio.turno_id)
-        .fetch_one(pool)
+        .fetch_optional(pool)
         .await
         .map_err(err)?;
-    if existe == 0 {
-        return Err("Turno no encontrado.".into());
+    let estado = estado.ok_or("Turno no encontrado.")?;
+    if estado == "cancelado" {
+        return Err("El turno está cancelado: no se le pueden agregar recordatorios.".into());
     }
 
     let res = sqlx::query(
@@ -1100,7 +1259,7 @@ pub async fn crear_recordatorio(
     )
     .bind(recordatorio.turno_id)
     .bind(&recordatorio.fecha_hora)
-    .bind(&recordatorio.mensaje)
+    .bind(mensaje)
     .execute(pool)
     .await
     .map_err(err)?;
@@ -1140,6 +1299,7 @@ async fn contar_estado_turnos(pool: &SqlitePool, hoy: &str, estado: &str) -> Res
 
 /// Resumen del panel: totales y conteos de turnos de hoy por estado.
 pub async fn panel_resumen_inner(pool: &SqlitePool, hoy: &str) -> Result<PanelResumen, String> {
+    validar_fecha(hoy)?;
     let profesionales_activos: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM profesionales WHERE activo = 1")
             .fetch_one(pool)
@@ -1295,6 +1455,11 @@ mod tests {
         crear_servicio(&pool, "Corte", 30).await.unwrap();
         let e = crear_servicio(&pool, "corte", 45).await.unwrap_err();
         assert!(e.contains("servicio"), "error inesperado: {e}");
+
+        // mayúsculas con acento también cuentan como duplicado (Unicode, no solo ASCII)
+        crear_profesional(&pool, "Sofía", None).await.unwrap();
+        let e = crear_profesional(&pool, "SOFÍA", None).await.unwrap_err();
+        assert!(e.contains("Ya existe"), "error inesperado: {e}");
     }
 
     #[tokio::test]
@@ -2039,5 +2204,272 @@ mod tests {
         assert_eq!(resumen.turnos_hoy_confirmado, 1);
         assert_eq!(resumen.turnos_hoy_pendiente, 1);
         assert_eq!(resumen.recordatorios_pendientes, 1);
+    }
+
+    // ---------- pulido: validaciones ----------
+
+    #[tokio::test]
+    async fn recordatorio_valida_mensaje_fecha_hora_y_turno_cancelado() {
+        let pool = init_memory_db().await.unwrap();
+        let (_p, _c, _s, turno_id) = sembrar_turno(&pool).await;
+
+        // mensaje vacío o solo espacios
+        for mensaje in ["", "   "] {
+            let e = crear_recordatorio(
+                &pool,
+                &RecordatorioInput {
+                    turno_id,
+                    fecha_hora: "2026-12-14 09:45".into(),
+                    mensaje: mensaje.into(),
+                },
+            )
+            .await
+            .unwrap_err();
+            assert!(e.contains("mensaje"), "error inesperado: {e}");
+        }
+
+        // mensaje demasiado largo
+        let e = crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "x".repeat(501),
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(e.contains("500"), "error inesperado: {e}");
+
+        // fecha_hora con formato o valores inválidos
+        for fh in [
+            "mañana",
+            "2026-12-14",
+            "2026-02-30 09:45",
+            "2026-12-14 25:00",
+            "2026-12-14 9:45",
+        ] {
+            let e = crear_recordatorio(
+                &pool,
+                &RecordatorioInput {
+                    turno_id,
+                    fecha_hora: fh.into(),
+                    mensaje: "Llamar".into(),
+                },
+            )
+            .await
+            .unwrap_err();
+            assert!(
+                e.contains("fecha") || e.contains("hora"),
+                "para {fh}, error inesperado: {e}"
+            );
+        }
+
+        // el mensaje se guarda recortado
+        let r = crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "  Llamar al cliente  ".into(),
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(r.mensaje, "Llamar al cliente");
+
+        // un turno cancelado no admite recordatorios
+        cambiar_estado_turno(&pool, turno_id, "cancelado", Some("no viene"))
+            .await
+            .unwrap();
+        let e = crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "Llamar".into(),
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(e.contains("cancelado"), "error inesperado: {e}");
+    }
+
+    #[tokio::test]
+    async fn panel_resumen_rechaza_fecha_invalida() {
+        let pool = init_memory_db().await.unwrap();
+        let e = panel_resumen_inner(&pool, "2026-13-01").await.unwrap_err();
+        assert!(e.contains("fecha"), "error inesperado: {e}");
+    }
+
+    #[tokio::test]
+    async fn email_y_textos_largos_son_validados() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+
+        for email in [
+            "a b@mail.com",
+            "a@@mail.com",
+            "a@mail",
+            "a@mail.",
+            ".a@mail.com",
+            "a..b@mail.com",
+        ] {
+            assert!(
+                crear_cliente(&pool, "Test", None, Some(email), None)
+                    .await
+                    .is_err(),
+                "email inválido aceptado: {email}"
+            );
+        }
+        // con espacios alrededor se recorta y se acepta
+        let c2 = crear_cliente(
+            &pool,
+            "Ana 2",
+            Some(" 11 5555 "),
+            Some("  ana@mail.com  "),
+            None,
+        )
+        .await
+        .unwrap();
+        assert_eq!(c2.email.as_deref(), Some("ana@mail.com"));
+
+        // límites de largo de campos opcionales
+        let esp_larga = "x".repeat(81);
+        let e = crear_profesional(&pool, "Berta", Some(esp_larga.as_str()))
+            .await
+            .unwrap_err();
+        assert!(e.contains("especialidad"), "error inesperado: {e}");
+
+        let tel_largo = "1".repeat(41);
+        let e = crear_cliente(&pool, "Luis", Some(tel_largo.as_str()), None, None)
+            .await
+            .unwrap_err();
+        assert!(e.contains("teléfono"), "error inesperado: {e}");
+
+        let notas_largas = "n".repeat(1001);
+        let e = crear_cliente(&pool, "Luis", None, None, Some(notas_largas.as_str()))
+            .await
+            .unwrap_err();
+        assert!(e.contains("notas"), "error inesperado: {e}");
+
+        let mut t = turno_de(&p, &c, Some(&s), "2026-12-14", "10:00");
+        t.notas = Some("n".repeat(501));
+        let e = crear_turno(&pool, &t).await.unwrap_err();
+        assert!(e.contains("notas"), "error inesperado: {e}");
+
+        let t2 = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+        let motivo_largo = "m".repeat(301);
+        let e = cambiar_estado_turno(&pool, t2.id, "cancelado", Some(motivo_largo.as_str()))
+            .await
+            .unwrap_err();
+        assert!(e.contains("motivo"), "error inesperado: {e}");
+    }
+
+    #[tokio::test]
+    async fn servicio_inactivo_no_se_usa_en_turnos_nuevos() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+        let existente = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+
+        actualizar_servicio(&pool, s.id, "Corte", 30, false)
+            .await
+            .unwrap();
+
+        // crear un turno nuevo con el servicio inactivo se rechaza
+        let e = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "11:00"))
+            .await
+            .unwrap_err();
+        assert!(e.contains("inactivo"), "error inesperado: {e}");
+
+        // reprogramar el turno que ya tenía ese servicio sí se permite
+        actualizar_turno(
+            &pool,
+            existente.id,
+            &turno_de(&p, &c, Some(&s), "2026-12-14", "10:30"),
+        )
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn reactivar_turno_cancelado_revalida_disponibilidad() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+
+        let a = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+        cambiar_estado_turno(&pool, a.id, "cancelado", Some("avisó"))
+            .await
+            .unwrap();
+
+        // el hueco 10:00-10:30 se ocupa con otro turno
+        let b = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+
+        // reactivar A ahora choca con B y no debe cambiar de estado
+        let e = cambiar_estado_turno(&pool, a.id, "pendiente", None)
+            .await
+            .unwrap_err();
+        assert!(e.contains("Horario ocupado"), "error inesperado: {e}");
+        let dia = listar_turnos(&pool, "2026-12-14").await.unwrap();
+        assert_eq!(
+            dia.iter().find(|t| t.id == a.id).unwrap().estado,
+            "cancelado"
+        );
+
+        // al cancelar B el hueco queda libre y reactivar A funciona
+        cambiar_estado_turno(&pool, b.id, "cancelado", Some("se liberó"))
+            .await
+            .unwrap();
+        cambiar_estado_turno(&pool, a.id, "pendiente", None)
+            .await
+            .unwrap();
+        let dia = listar_turnos(&pool, "2026-12-14").await.unwrap();
+        assert_eq!(
+            dia.iter().find(|t| t.id == a.id).unwrap().estado,
+            "pendiente"
+        );
+    }
+
+    #[tokio::test]
+    async fn estados_terminales_no_se_cambian_arbitrariamente() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+        let t = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+
+        cambiar_estado_turno(&pool, t.id, "cancelado", Some("avisó"))
+            .await
+            .unwrap();
+        let e = cambiar_estado_turno(&pool, t.id, "confirmado", None)
+            .await
+            .unwrap_err();
+        assert!(
+            e.contains("solo se puede reactivar"),
+            "error inesperado: {e}"
+        );
+
+        cambiar_estado_turno(&pool, t.id, "pendiente", None)
+            .await
+            .unwrap();
+        cambiar_estado_turno(&pool, t.id, "atendido", None)
+            .await
+            .unwrap();
+        let e = cambiar_estado_turno(&pool, t.id, "cancelado", Some("tarde"))
+            .await
+            .unwrap_err();
+        assert!(e.contains("atendido"), "error inesperado: {e}");
+        let e = cambiar_estado_turno(&pool, t.id, "pendiente", None)
+            .await
+            .unwrap_err();
+        assert!(e.contains("atendido"), "error inesperado: {e}");
     }
 }

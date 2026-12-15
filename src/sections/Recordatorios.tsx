@@ -200,6 +200,7 @@ export default function Recordatorios() {
             <textarea
               id="recordatorio-mensaje"
               rows={3}
+              maxLength={500}
               placeholder="Ej: recordarle que traiga su turno anterior"
               value={mensajeTexto}
               onChange={(e) => setMensajeTexto(e.currentTarget.value)}

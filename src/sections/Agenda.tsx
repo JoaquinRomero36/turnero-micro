@@ -185,6 +185,10 @@ export default function Agenda() {
           [...prev, c].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
         );
         cid = String(c.id);
+        // el cliente ya quedó creado: si el turno falla, reintentar no debe duplicarlo
+        setClienteId(cid);
+        setNuevoNombre("");
+        setNuevoTelefono("");
       } catch (e) {
         setError(mensajeError(e));
         return;
@@ -215,6 +219,10 @@ export default function Agenda() {
 
   async function cambiarEstado(t: TurnoDetalle, estado: EstadoTurno) {
     limpiarAvisos();
+    if (estado === "cancelado" && !motivo.trim()) {
+      setError("Indicá el motivo de la cancelación.");
+      return;
+    }
     try {
       await api.turnoCambiarEstado(
         t.id,
@@ -350,11 +358,13 @@ export default function Agenda() {
             <div className="campo-inline">
               <input
                 placeholder="Nombre del cliente *"
+                maxLength={120}
                 value={nuevoNombre}
                 onChange={(e) => setNuevoNombre(e.currentTarget.value)}
               />
               <input
                 placeholder="Teléfono"
+                maxLength={40}
                 value={nuevoTelefono}
                 onChange={(e) => setNuevoTelefono(e.currentTarget.value)}
               />
@@ -375,6 +385,12 @@ export default function Agenda() {
                   {p.especialidad ? ` — ${p.especialidad}` : ""}
                 </option>
               ))}
+              {editando &&
+                !activos.some((p) => p.id === editando.profesional_id) && (
+                  <option value={editando.profesional_id}>
+                    {editando.profesional} (inactivo)
+                  </option>
+                )}
             </select>
           </div>
 
@@ -391,6 +407,13 @@ export default function Agenda() {
                   {s.nombre} ({s.duracion_min} min)
                 </option>
               ))}
+              {editando &&
+                editando.servicio_id !== null &&
+                !servicios.some((s) => s.id === editando.servicio_id) && (
+                  <option value={editando.servicio_id}>
+                    {editando.servicio} (inactivo)
+                  </option>
+                )}
             </select>
           </div>
 
@@ -399,6 +422,7 @@ export default function Agenda() {
             <input
               id="turno-notas"
               placeholder="Ej: pide lavado previo"
+              maxLength={500}
               value={notas}
               onChange={(e) => setNotas(e.currentTarget.value)}
             />
@@ -467,6 +491,7 @@ export default function Agenda() {
                   <div className="turno-cancelar">
                     <input
                       placeholder="Motivo de la cancelación *"
+                      maxLength={300}
                       value={motivo}
                       onChange={(e) => setMotivo(e.currentTarget.value)}
                     />

@@ -86,5 +86,5 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 2. ✅ CRUD profesionales, horarios y servicios (10 tests Rust + E2E por UI)
 3. ✅ Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
 4. ✅ Panel administrativo + recordatorios in-app (migración `0002_recordatorios.sql`,
-   27 tests Rust)
+   33 tests Rust)
 5. Instalador (`npm run tauri build`) + README para el cliente
