@@ -136,7 +136,7 @@ function EnConstruccion({ titulo, fase }: { titulo: string; fase: string }) {
 }
 
 function App() {
-  const [seccion, setSeccion] = useState<SeccionId>("panel");
+  const [seccion, setSeccion] = useState<SeccionId>("agenda");
 
   return (
     <div className="app">
