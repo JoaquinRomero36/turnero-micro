@@ -490,12 +490,35 @@ export default function Agenda() {
             <h2>Almanaque</h2>
             <button
               type="button"
-              className="btn-leyenda"
+              className={`btn-leyenda${mostrarLeyenda ? " activa" : ""}`}
               aria-label="Qué significa cada color"
               title="Qué significa cada color"
               onClick={() => setMostrarLeyenda((v) => !v)}
             >
-              (!)
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9.25"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                />
+                <circle cx="12" cy="7.9" r="1.2" fill="currentColor" />
+                <path
+                  d="M12 11v5.6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           </div>
           <span className="almanaque-meses">{mesesDelRango(desde, hasta)}</span>

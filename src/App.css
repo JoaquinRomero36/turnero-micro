@@ -510,22 +510,31 @@ h3 {
 }
 
 .btn-leyenda {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border-radius: 999px;
   border: 1px solid #c7cbd3;
   background: #f8f9fb;
   color: #4b5563;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
-.btn-leyenda:hover {
+.btn-leyenda svg {
+  display: block;
+}
+
+.btn-leyenda:hover,
+.btn-leyenda.activa {
   border-color: #3949c8;
+  background: #eef2ff;
   color: #3949c8;
 }
 
