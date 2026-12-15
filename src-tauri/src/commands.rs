@@ -2,7 +2,8 @@ use sqlx::SqlitePool;
 
 use crate::DbState;
 use crate::models::{
-    Cliente, Horario, HorarioInput, Profesional, Servicio, TurnoDetalle, TurnoInput,
+    Cliente, Horario, HorarioInput, PanelResumen, Profesional, Recordatorio, RecordatorioInput,
+    Servicio, TurnoDetalle, TurnoInput,
 };
 
 pub const DIAS: [&str; 7] = [
@@ -758,6 +759,22 @@ pub async fn listar_turnos(pool: &SqlitePool, fecha: &str) -> Result<Vec<TurnoDe
     .map_err(err)
 }
 
+/// Próximos turnos desde una fecha (sin cancelados), para vincular recordatorios.
+pub async fn listar_turnos_proximos(
+    pool: &SqlitePool,
+    desde: &str,
+) -> Result<Vec<TurnoDetalle>, String> {
+    validar_fecha(desde)?;
+    sqlx::query_as::<_, TurnoDetalle>(&format!(
+        "{TURNO_SQL} WHERE t.fecha >= ? AND t.estado <> 'cancelado'
+         ORDER BY t.fecha, t.hora, t.id LIMIT 200"
+    ))
+    .bind(desde)
+    .fetch_all(pool)
+    .await
+    .map_err(err)
+}
+
 pub async fn crear_turno(pool: &SqlitePool, turno: &TurnoInput) -> Result<TurnoDetalle, String> {
     validar_turno(pool, turno, None).await?;
     let res = sqlx::query(
@@ -999,6 +1016,14 @@ pub async fn turno_listar(
 }
 
 #[tauri::command]
+pub async fn turno_proximos(
+    state: tauri::State<'_, DbState>,
+    desde: String,
+) -> Result<Vec<TurnoDetalle>, String> {
+    listar_turnos_proximos(&state.pool, &desde).await
+}
+
+#[tauri::command]
 pub async fn turno_crear(
     state: tauri::State<'_, DbState>,
     turno: TurnoInput,
@@ -1035,6 +1060,163 @@ pub async fn turno_verificar(
     validar_turno(&state.pool, &turno, excluir_id)
         .await
         .map(|_| ())
+}
+
+// ---------- recordatorios ----------
+
+/// Lista recordatorios pendientes (enviado = 0) con datos del turno vinculado.
+pub async fn listar_recordatorios_pendientes(
+    pool: &SqlitePool,
+) -> Result<Vec<Recordatorio>, String> {
+    sqlx::query_as::<_, Recordatorio>(
+        "SELECT id, turno_id, fecha_hora, mensaje, enviado, creado_en
+         FROM recordatorios
+         WHERE enviado = 0
+         ORDER BY fecha_hora ASC, id ASC",
+    )
+    .fetch_all(pool)
+    .await
+    .map_err(err)
+}
+
+/// Crea un recordatorio vinculado a un turno existente.
+pub async fn crear_recordatorio(
+    pool: &SqlitePool,
+    recordatorio: &RecordatorioInput,
+) -> Result<Recordatorio, String> {
+    // validar que el turno exista
+    let existe: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM turnos WHERE id = ?")
+        .bind(recordatorio.turno_id)
+        .fetch_one(pool)
+        .await
+        .map_err(err)?;
+    if existe == 0 {
+        return Err("Turno no encontrado.".into());
+    }
+
+    let res = sqlx::query(
+        "INSERT INTO recordatorios (turno_id, fecha_hora, mensaje)
+         VALUES (?, ?, ?)",
+    )
+    .bind(recordatorio.turno_id)
+    .bind(&recordatorio.fecha_hora)
+    .bind(&recordatorio.mensaje)
+    .execute(pool)
+    .await
+    .map_err(err)?;
+
+    sqlx::query_as::<_, Recordatorio>(
+        "SELECT id, turno_id, fecha_hora, mensaje, enviado, creado_en
+         FROM recordatorios WHERE id = ?",
+    )
+    .bind(res.last_insert_rowid())
+    .fetch_one(pool)
+    .await
+    .map_err(err)
+}
+
+/// Marca un recordatorio como enviado.
+pub async fn marcar_recordatorio_enviado(pool: &SqlitePool, id: i64) -> Result<(), String> {
+    let res = sqlx::query("UPDATE recordatorios SET enviado = 1 WHERE id = ?")
+        .bind(id)
+        .execute(pool)
+        .await
+        .map_err(err)?;
+    if res.rows_affected() == 0 {
+        return Err("Recordatorio no encontrado.".into());
+    }
+    Ok(())
+}
+
+/// Cuenta turnos de una fecha y estado dados.
+async fn contar_estado_turnos(pool: &SqlitePool, hoy: &str, estado: &str) -> Result<i64, String> {
+    sqlx::query_scalar("SELECT COUNT(*) FROM turnos WHERE fecha = ? AND estado = ?")
+        .bind(hoy)
+        .bind(estado)
+        .fetch_one(pool)
+        .await
+        .map_err(err)
+}
+
+/// Resumen del panel: totales y conteos de turnos de hoy por estado.
+pub async fn panel_resumen_inner(pool: &SqlitePool, hoy: &str) -> Result<PanelResumen, String> {
+    let profesionales_activos: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM profesionales WHERE activo = 1")
+            .fetch_one(pool)
+            .await
+            .map_err(err)?;
+    let clientes_totales: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM clientes")
+        .fetch_one(pool)
+        .await
+        .map_err(err)?;
+    let servicios_activos: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM servicios WHERE activo = 1")
+            .fetch_one(pool)
+            .await
+            .map_err(err)?;
+
+    let turnos_hoy_total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM turnos WHERE fecha = ?")
+        .bind(hoy)
+        .fetch_one(pool)
+        .await
+        .map_err(err)?;
+    let turnos_hoy_pendiente = contar_estado_turnos(pool, hoy, "pendiente").await?;
+    let turnos_hoy_confirmado = contar_estado_turnos(pool, hoy, "confirmado").await?;
+    let turnos_hoy_atendido = contar_estado_turnos(pool, hoy, "atendido").await?;
+    let turnos_hoy_cancelado = contar_estado_turnos(pool, hoy, "cancelado").await?;
+    let turnos_hoy_ausente = contar_estado_turnos(pool, hoy, "ausente").await?;
+
+    let recordatorios_pendientes: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM recordatorios WHERE enviado = 0")
+            .fetch_one(pool)
+            .await
+            .map_err(err)?;
+
+    Ok(PanelResumen {
+        profesionales_activos,
+        clientes_totales,
+        servicios_activos,
+        turnos_hoy_total,
+        turnos_hoy_pendiente,
+        turnos_hoy_confirmado,
+        turnos_hoy_atendido,
+        turnos_hoy_cancelado,
+        turnos_hoy_ausente,
+        recordatorios_pendientes,
+    })
+}
+
+// ---------- commands de Tauri: recordatorios y panel ----------
+
+#[tauri::command]
+pub async fn recordatorio_listar_pendientes(
+    state: tauri::State<'_, DbState>,
+) -> Result<Vec<Recordatorio>, String> {
+    listar_recordatorios_pendientes(&state.pool).await
+}
+
+#[tauri::command]
+pub async fn recordatorio_crear(
+    state: tauri::State<'_, DbState>,
+    recordatorio: RecordatorioInput,
+) -> Result<Recordatorio, String> {
+    crear_recordatorio(&state.pool, &recordatorio).await
+}
+
+#[tauri::command]
+pub async fn recordatorio_marcar_enviado(
+    state: tauri::State<'_, DbState>,
+    id: i64,
+) -> Result<(), String> {
+    marcar_recordatorio_enviado(&state.pool, id).await
+}
+
+#[tauri::command]
+pub async fn panel_resumen(
+    state: tauri::State<'_, DbState>,
+    hoy: String,
+) -> Result<PanelResumen, String> {
+    panel_resumen_inner(&state.pool, &hoy).await
 }
 
 #[cfg(test)]
@@ -1694,5 +1876,168 @@ mod tests {
         // y un cliente inexistente
         let e = eliminar_cliente(&pool, 999).await.unwrap_err();
         assert!(e.contains("no encontrado"), "error inesperado: {e}");
+    }
+
+    // ---------- fase 4: recordatorios y panel ----------
+
+    async fn sembrar_turno(pool: &SqlitePool) -> (Profesional, Cliente, Servicio, i64) {
+        let (p, c, s) = sembrar(pool).await;
+        let t = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+        (p, c, s, t.id)
+    }
+
+    #[tokio::test]
+    async fn recordatorio_crea_y_lista_pendientes() {
+        let pool = init_memory_db().await.unwrap();
+        let (_p, _c, _s, turno_id) = sembrar_turno(&pool).await;
+
+        // inicialmente sin recordatorios
+        let pendientes = listar_recordatorios_pendientes(&pool).await.unwrap();
+        assert!(pendientes.is_empty());
+
+        let r = crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "Llamar al cliente para confirmar".into(),
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(r.turno_id, turno_id);
+        assert_eq!(r.mensaje, "Llamar al cliente para confirmar");
+        assert!(!r.enviado);
+
+        let pendientes = listar_recordatorios_pendientes(&pool).await.unwrap();
+        assert_eq!(pendientes.len(), 1);
+        assert_eq!(pendientes[0].id, r.id);
+    }
+
+    #[tokio::test]
+    async fn recordatorio_marcar_enviado_saca_de_pendientes() {
+        let pool = init_memory_db().await.unwrap();
+        let (_p, _c, _s, turno_id) = sembrar_turno(&pool).await;
+
+        let r = crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "Recordatorio".into(),
+            },
+        )
+        .await
+        .unwrap();
+
+        marcar_recordatorio_enviado(&pool, r.id).await.unwrap();
+
+        let pendientes = listar_recordatorios_pendientes(&pool).await.unwrap();
+        assert!(pendientes.is_empty(), "debe desaparecer de pendientes");
+    }
+
+    #[tokio::test]
+    async fn recordatorio_rechaza_turno_inexistente() {
+        let pool = init_memory_db().await.unwrap();
+
+        let e = crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id: 999,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "Test".into(),
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(e.contains("no encontrado"), "error inesperado: {e}");
+
+        // y no debe haber creado nada
+        let pendientes = listar_recordatorios_pendientes(&pool).await.unwrap();
+        assert!(pendientes.is_empty());
+    }
+
+    #[tokio::test]
+    async fn recordatorio_marcar_enviado_inexistente_da_error() {
+        let pool = init_memory_db().await.unwrap();
+
+        let e = marcar_recordatorio_enviado(&pool, 999).await.unwrap_err();
+        assert!(e.contains("no encontrado"), "error inesperado: {e}");
+    }
+
+    #[tokio::test]
+    async fn turno_proximos_lista_desde_la_fecha_sin_cancelados() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s) = sembrar(&pool).await;
+
+        // 14 (lun), 16 (mié) y 17 (jue) — sembrar() tiene lun-vie 09:00-18:00
+        crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "10:00"))
+            .await
+            .unwrap();
+        let futuro = crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-16", "11:00"))
+            .await
+            .unwrap();
+        crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-17", "12:00"))
+            .await
+            .unwrap();
+
+        let desde_15 = listar_turnos_proximos(&pool, "2026-12-15").await.unwrap();
+        assert_eq!(desde_15.len(), 2, "solo los de hoy en adelante");
+        assert_eq!(desde_15[0].id, futuro.id, "ordenados por fecha");
+
+        // un turno cancelado no se ofrece para recordatorio
+        cambiar_estado_turno(&pool, futuro.id, "cancelado", Some("no viene"))
+            .await
+            .unwrap();
+        let desde_15 = listar_turnos_proximos(&pool, "2026-12-15").await.unwrap();
+        assert_eq!(desde_15.len(), 1);
+
+        assert!(
+            listar_turnos_proximos(&pool, "mañana").await.is_err(),
+            "fecha inválida"
+        );
+    }
+
+    #[tokio::test]
+    async fn panel_resumen_conteo_correcto() {
+        let pool = init_memory_db().await.unwrap();
+        let (p, c, s, turno_id) = sembrar_turno(&pool).await;
+
+        // crear un segundo turno hoy en otro estado
+        crear_turno(&pool, &turno_de(&p, &c, Some(&s), "2026-12-14", "11:00"))
+            .await
+            .unwrap();
+        cambiar_estado_turno(&pool, turno_id, "confirmado", None)
+            .await
+            .unwrap();
+
+        // crear un recordatorio pendiente
+        crear_recordatorio(
+            &pool,
+            &RecordatorioInput {
+                turno_id,
+                fecha_hora: "2026-12-14 09:45".into(),
+                mensaje: "Test".into(),
+            },
+        )
+        .await
+        .unwrap();
+
+        // desactivar al profesional para probar contados de activos
+        actualizar_profesional(&pool, p.id, "Ana", None, false)
+            .await
+            .unwrap();
+
+        let resumen = panel_resumen_inner(&pool, "2026-12-14").await.unwrap();
+
+        assert_eq!(resumen.profesionales_activos, 0, "Ana está inactiva");
+        assert_eq!(resumen.clientes_totales, 1);
+        assert_eq!(resumen.servicios_activos, 1);
+        assert_eq!(resumen.turnos_hoy_total, 2);
+        assert_eq!(resumen.turnos_hoy_confirmado, 1);
+        assert_eq!(resumen.turnos_hoy_pendiente, 1);
+        assert_eq!(resumen.recordatorios_pendientes, 1);
     }
 }

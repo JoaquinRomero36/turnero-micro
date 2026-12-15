@@ -38,8 +38,10 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 - `src-tauri/migrations/*.sql` — migraciones embebidas en el binario. **Nunca**
   alterar una migración ya aplicada en producción; agregar un archivo nuevo.
 - `src/api.ts` — tipos + wrappers de `invoke` de todo el frontend. Un solo lugar.
-- `src/App.tsx` — nav con las 5 secciones (Panel, Agenda, Profesionales, Clientes,
-  Configuración); render por `useState`, sin router.
+- `src/App.tsx` — nav con las 6 secciones (Panel, Agenda, Profesionales, Clientes,
+  Recordatorios, Configuración); render por `useState`, sin router. El Panel
+  muestra el resumen administrativo (`panel_resumen`). Configuración sigue como
+  placeholder hasta la fase 5.
 - `src/sections/Profesionales.tsx` — sección fase 2 (CRUD profesionales +
   horarios + servicios).
 - `src/sections/Clientes.tsx` — sección fase 3 (CRUD clientes con búsqueda y
@@ -47,6 +49,8 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 - `src/sections/Agenda.tsx` — sección fase 3 (navegación de días, crear /
   reprogramar turno, disponibilidad en vivo, estados, cancelar con motivo,
   reactivar).
+- `src/sections/Recordatorios.tsx` — sección fase 4 (recordatorios pendientes,
+  crear recordatorio vinculado a un turno, marcar como enviado).
 
 ## Convención de comandos y datos
 
@@ -81,5 +85,6 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 1. ✅ Setup: scaffold, DB + migraciones, wiring, tests
 2. ✅ CRUD profesionales, horarios y servicios (10 tests Rust + E2E por UI)
 3. ✅ Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
-4. Panel administrativo + recordatorios in-app
+4. ✅ Panel administrativo + recordatorios in-app (migración `0002_recordatorios.sql`,
+   27 tests Rust)
 5. Instalador (`npm run tauri build`) + README para el cliente

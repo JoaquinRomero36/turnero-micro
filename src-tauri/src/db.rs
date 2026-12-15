@@ -61,6 +61,7 @@ mod tests {
             "clientes",
             "horarios",
             "profesionales",
+            "recordatorios",
             "servicios",
             "turnos",
         ] {
