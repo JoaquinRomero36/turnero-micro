@@ -26,12 +26,22 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Turnero",
+    "copyright": "© 2026 Turnero",
+    "shortDescription": "Gestión local de turnos para peluquerías, barberías, consultorios y centros de estética.",
+    "longDescription": "Turnero permite anotar, organizar y hacer seguimiento de los turnos del negocio. Funciona sin internet y guarda todos los datos en la computadora.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "languages": ["Spanish"],
+        "displayLanguageSelector": false
+      }
+    }
   }
 }

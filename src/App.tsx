@@ -7,6 +7,7 @@ import {
 } from "./api";
 import Agenda from "./sections/Agenda";
 import Clientes from "./sections/Clientes";
+import Configuracion from "./sections/Configuracion";
 import Profesionales from "./sections/Profesionales";
 import Recordatorios from "./sections/Recordatorios";
 import "./App.css";
@@ -116,21 +117,6 @@ function Panel() {
         )}
       </section>
 
-      <section className="tarjeta pendiente">
-        <h2>Próximas fases</h2>
-        <p>Fase 5: instalador y README para el cliente.</p>
-      </section>
-    </div>
-  );
-}
-
-function EnConstruccion({ titulo, fase }: { titulo: string; fase: string }) {
-  return (
-    <div className="seccion">
-      <section className="tarjeta pendiente">
-        <h2>{titulo}</h2>
-        <p>Sección disponible en la {fase}.</p>
-      </section>
     </div>
   );
 }
@@ -161,9 +147,7 @@ function App() {
         {seccion === "agenda" && <Agenda />}
         {seccion === "clientes" && <Clientes />}
         {seccion === "recordatorios" && <Recordatorios />}
-        {seccion === "config" && (
-          <EnConstruccion titulo="Configuración" fase="fase 5" />
-        )}
+        {seccion === "config" && <Configuracion />}
       </main>
     </div>
   );

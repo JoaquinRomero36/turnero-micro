@@ -40,8 +40,7 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 - `src/api.ts` — tipos + wrappers de `invoke` de todo el frontend. Un solo lugar.
 - `src/App.tsx` — nav con las 6 secciones (Agenda, Recordatorios, Clientes,
   Profesionales, Panel, Configuración); render por `useState`, sin router. El Panel
-  muestra el resumen administrativo (`panel_resumen`). Configuración sigue como
-  placeholder hasta la fase 5.
+  muestra el resumen administrativo (`panel_resumen`).
 - `src/sections/Profesionales.tsx` — sección fase 2 (CRUD profesionales +
   horarios + servicios).
 - `src/sections/Clientes.tsx` — sección fase 3 (CRUD clientes con búsqueda y
@@ -53,6 +52,9 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
   vivo, estados, cancelar con motivo, reactivar).
 - `src/sections/Recordatorios.tsx` — sección fase 4 (recordatorios pendientes,
   crear recordatorio vinculado a un turno, marcar como enviado).
+- `src/sections/Configuracion.tsx` — sección fase 5: ruta del archivo de datos,
+  botón para mostrarlo en el explorador (`revealItemInDir` del plugin opener),
+  instrucciones de respaldo y versión de la app (`getVersion`).
 
 ## Convención de comandos y datos
 
@@ -90,6 +92,6 @@ vía winget; una sesión de terminal nueva lo resuelve sola).
 1. ✅ Setup: scaffold, DB + migraciones, wiring, tests
 2. ✅ CRUD profesionales, horarios y servicios (10 tests Rust + E2E por UI)
 3. ✅ Agenda y turnos (disponibilidad, cancelar/reprogramar), clientes
-4. ✅ Panel administrativo + recordatorios in-app (migración `0002_recordatorios.sql`,
-   34 tests Rust)
-5. Instalador (`npm run tauri build`) + README para el cliente
+4. ✅ Panel administrativo + recordatorios in-app (migración `0002_recordatorios.sql`);
+   35 tests Rust al cerrar fase 5
+5. ✅ Instalador (`npm run tauri build`) + README para el cliente
