@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Turnero es la agenda de escritorio para peluquerías, barberías y consultorios. Funciona sin internet, guarda todo en tu PC y ordena tus turnos en una sola pantalla."
+      content="Turnero es el software de escritorio para gestionar turnos, reservas, profesionales y disponibilidad en peluquerías, barberías, consultorios y centros de estética. Funciona en Windows, sin cuentas ni nube."
     />
-    <meta name="theme-color" content="#f3eee3" />
-    <meta property="og:title" content="Turnero — Tu agenda, sin vueltas" />
+    <meta name="theme-color" content="#0078d4" />
+    <meta property="og:title" content="Turnero — Gestión inteligente de turnos" />
     <meta
       property="og:description"
-      content="La agenda local para negocios que atienden personas. Probá la demo interactiva."
+      content="Organizá tus turnos, simplificá tu trabajo. Administrá reservas, horarios y disponibilidad desde un solo lugar. Probá la demo interactiva."
     />
     <meta property="og:type" content="website" />
-    <title>Turnero — Tu agenda, sin vueltas</title>
+    <title>Turnero — Gestión inteligente de turnos</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="app.js" defer></script>
   </head>
@@ -42,24 +42,102 @@
         <rect x="4.5" y="10" width="15" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" />
         <path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </symbol>
+      <symbol id="i-logo" viewBox="0 0 32 32">
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" />
+        <path d="M9.5 11.5h13M9.5 16h13M9.5 20.5h7" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" />
+        <circle cx="23" cy="21.5" r="4.4" fill="#fff" />
+        <path d="m21.1 21.6 1.3 1.3 2.6-2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17 14.2a5.5 5.5 0 0 1 3.5 5.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M4.5 12h15M13.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="M19.5 12h-15M10.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6l7-2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="m9 12 2.2 2.2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="6.5" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M4.5 6.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5M4.5 11.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24">
+        <path d="m12 4 8 4-8 4-8-4 8-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="m4 12 8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 4 21 19.5H3L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M12 9.5V14M12 16.8v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.5" width="17" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M8.5 20h7M12 16v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M6 3.5h7l5 5v12H6v-17Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M13 3.5v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M13 5h6v6M19 5l-8 8M11 7H6.5A1.5 1.5 0 0 0 5 8.5v9A1.5 1.5 0 0 0 6.5 19h9a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
     </svg>
 
     <header class="site-header" id="top">
       <div class="container header-inner">
         <a class="brand" href="#top" aria-label="Turnero, volver al inicio">
-          Turnero<span class="brand-dot">.</span>
+          <span class="brand-mark">
+            <svg class="icon" aria-hidden="true"><use href="#i-logo"></use></svg>
+          </span>
+          Turnero
         </a>
 
         <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
-          <a href="#funciones">Funciones</a>
-          <a href="#demo">Demo</a>
+          <a href="#funcionalidades">Funcionalidades</a>
           <a href="#como-funciona">Cómo funciona</a>
-          <a href="#preguntas">Preguntas</a>
+          <a href="#beneficios">Beneficios</a>
         </nav>
 
         <div class="header-actions">
-          <a class="header-link" href="#demo">Probar demo</a>
-          <a class="btn btn-ink btn-sm" href="#licencia">Quiero Turnero</a>
+          <a class="header-login" href="#demo">Iniciar sesión</a>
+          <a class="btn btn-primary btn-sm" href="#contacto" data-link="contact">Solicitar demostración</a>
           <button
             class="nav-toggle"
             id="nav-toggle"
@@ -75,166 +153,825 @@
     </header>
 
     <main id="contenido">
-      <section class="hero">
-        <div class="container">
-          <div class="hero-meta">
-            <span>Agenda local para negocios que atienden personas</span>
-            <span>Windows 10/11 · Sin internet · Datos en tu PC</span>
-          </div>
-
-          <h1>Tu agenda,<br /><em>sin vueltas.</em></h1>
-
-          <div class="hero-grid">
-            <div class="hero-copy">
-              <p class="hero-lead">
-                Turnero ordena los turnos de tu peluquería, barbería o consultorio en una sola
-                pantalla. Sin cuentas, sin nube y sin planillas que se pierden.
-              </p>
-              <div class="hero-actions">
-                <a class="btn btn-ink" href="#demo">Probar la demo</a>
-                <a class="text-link" href="#funciones">Ver funciones <span aria-hidden="true">→</span></a>
-              </div>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Gestión inteligente de turnos</span>
+            <h1 id="hero-title">Organizá tus turnos. Simplificá tu trabajo.</h1>
+            <p class="hero-lead">
+              Administrá reservas, horarios y disponibilidad desde un solo lugar. Menos tareas
+              manuales, más control de tu negocio.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#contacto" data-link="contact">Solicitar una demostración</a>
+              <a class="btn btn-secondary btn-lg" href="#funcionalidades">Conocer funcionalidades</a>
             </div>
-
-            <div class="hero-ledger" aria-label="Ejemplo de agenda del día">
-              <div class="ledger-head">
-                <span class="ledger-kicker">Hoy · domingo 20</span>
-                <span class="ledger-count">4 turnos</span>
-              </div>
-              <ol class="ledger-list">
-                <li>
-                  <time>09:00</time>
-                  <span class="ledger-main">
-                    <strong>Sofía Méndez</strong>
-                    <small>Color · Ana Torres</small>
-                  </span>
-                  <span class="tag tag-atendido">Atendido</span>
-                </li>
-                <li>
-                  <time>10:30</time>
-                  <span class="ledger-main">
-                    <strong>Mateo Ríos</strong>
-                    <small>Corte · Bruno Díaz</small>
-                  </span>
-                  <span class="tag tag-confirmado">Confirmado</span>
-                </li>
-                <li>
-                  <time>12:00</time>
-                  <span class="ledger-main">
-                    <strong>Valentina Paz</strong>
-                    <small>Brushing · Ana Torres</small>
-                  </span>
-                  <span class="tag tag-pendiente">Pendiente</span>
-                </li>
-                <li>
-                  <time>14:00</time>
-                  <span class="ledger-main">
-                    <strong>Lucía Ferrer</strong>
-                    <small>Manicura · Carla Ruiz</small>
-                  </span>
-                  <span class="tag tag-ausente">Ausente</span>
-                </li>
-              </ol>
-              <p class="ledger-note">Vista de ejemplo. La agenda real se prueba más abajo.</p>
-            </div>
-          </div>
-
-          <div class="hero-foot">
-            <span>Hecho para</span>
-            <ul>
-              <li>Peluquerías</li>
-              <li>Barberías</li>
-              <li>Consultorios</li>
-              <li>Centros de estética</li>
+            <ul class="hero-benefits">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                Gestión centralizada
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                Disponibilidad en tiempo real
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                Menos coordinación manual
+              </li>
             </ul>
           </div>
+
+          <div class="hero-visual">
+            <div
+              class="product-mockup"
+              role="img"
+              aria-label="Panel administrativo de Turnero con calendario semanal, indicadores de ocupación y lista de próximos turnos con estados confirmado, pendiente y cancelado."
+            >
+              <div class="mock-window">
+                <div class="mock-titlebar">
+                  <span class="mock-brand">
+                    <span class="mock-logo"><svg class="icon" aria-hidden="true"><use href="#i-logo"></use></svg></span>
+                    Turnero
+                  </span>
+                  <span class="mock-tag">Panel administrativo</span>
+                  <div class="mock-titlebar-tools">
+                    <span class="mock-search">
+                      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                      Buscar cliente
+                    </span>
+                    <span class="mock-avatar">AT</span>
+                  </div>
+                </div>
+
+                <div class="mock-shell">
+                  <div class="mock-sidebar">
+                    <span class="mock-side-label">Gestión</span>
+                    <span class="mock-nav is-active">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      Agenda
+                    </span>
+                    <span class="mock-nav">
+                      <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                      Clientes
+                    </span>
+                    <span class="mock-nav">
+                      <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                      Profesionales
+                    </span>
+                    <span class="mock-nav">
+                      <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+                      Recordatorios
+                    </span>
+                    <span class="mock-side-label">Sistema</span>
+                    <span class="mock-nav">
+                      <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+                      Configuración
+                    </span>
+                  </div>
+
+                  <div class="mock-main">
+                    <div class="mock-topbar">
+                      <div>
+                        <span class="mock-overline">Agenda · Semana 12 al 17</span>
+                        <h3>Resumen semanal</h3>
+                      </div>
+                      <div class="mock-top-actions">
+                        <span class="mock-control">
+                          <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                        </span>
+                        <span class="mock-control">Hoy</span>
+                        <span class="mock-control">
+                          <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                        </span>
+                        <span class="mock-control mock-control-primary">
+                          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                          Nuevo turno
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="mock-metrics">
+                      <div class="mock-metric">
+                        <span>Ocupación semanal</span>
+                        <strong>78%</strong>
+                        <div class="mock-progress"><i style="width: 78%"></i></div>
+                        <small>24 de 31 horarios disponibles</small>
+                      </div>
+                      <div class="mock-metric">
+                        <span>Turnos de la semana</span>
+                        <strong>26</strong>
+                        <small>18 confirmados · 5 pendientes</small>
+                      </div>
+                      <div class="mock-metric">
+                        <span>Próximo turno</span>
+                        <strong>09:30</strong>
+                        <small>Hoy · Sofía Méndez</small>
+                      </div>
+                    </div>
+
+                    <div class="mock-grid">
+                      <div class="mock-panel">
+                        <div class="mock-panel-head">
+                          <strong>Calendario semanal</strong>
+                          <span class="mock-legend">
+                            <span><i class="legend-dot green"></i>Confirmado</span>
+                            <span><i class="legend-dot amber"></i>Pendiente</span>
+                            <span><i class="legend-dot red"></i>Cancelado</span>
+                          </span>
+                        </div>
+                        <div class="mock-cal-scroll">
+                          <div class="mock-cal">
+                            <div class="mock-cal-row mock-cal-head">
+                              <span class="mock-cal-time">Hora</span>
+                              <span>Lun 12</span>
+                              <span>Mar 13</span>
+                              <span>Mié 14</span>
+                              <span>Jue 15</span>
+                              <span>Vie 16</span>
+                              <span>Sáb 17</span>
+                            </div>
+
+                            <div class="mock-cal-row">
+                              <span class="mock-cal-time">09:00</span>
+                              <div class="mock-slot is-confirmed"><strong>Sofía M.</strong><small>Color · Ana</small></div>
+                              <div class="mock-slot is-busy"><strong>Bruno D.</strong><small>Corte · Bruno</small></div>
+                              <div class="mock-slot is-pending"><strong>Julia R.</strong><small>Color · Ana</small></div>
+                              <div class="mock-slot is-confirmed"><strong>Ana L.</strong><small>Brushing · Ana</small></div>
+                              <div class="mock-slot is-busy"><strong>Sofía M.</strong><small>Brushing · Ana</small></div>
+                              <div class="mock-slot is-confirmed"><strong>Carla S.</strong><small>Peinado · Carla</small></div>
+                            </div>
+
+                            <div class="mock-cal-row">
+                              <span class="mock-cal-time">10:30</span>
+                              <div class="mock-slot is-free">Libre</div>
+                              <div class="mock-slot is-confirmed"><strong>Lucía F.</strong><small>Manicura · Carla</small></div>
+                              <div class="mock-slot is-busy"><strong>Tomás G.</strong><small>Corte · Bruno</small></div>
+                              <div class="mock-slot is-free">Libre</div>
+                              <div class="mock-slot is-confirmed"><strong>Mateo R.</strong><small>Corte · Bruno</small></div>
+                              <div class="mock-slot is-busy"><strong>Bruno D.</strong><small>Corte · Bruno</small></div>
+                            </div>
+
+                            <div class="mock-cal-row">
+                              <span class="mock-cal-time">12:00</span>
+                              <div class="mock-slot is-pending"><strong>Mateo R.</strong><small>Corte · Bruno</small></div>
+                              <div class="mock-slot is-free">Libre</div>
+                              <div class="mock-slot is-free">Libre</div>
+                              <div class="mock-slot is-busy"><strong>Pedro M.</strong><small>Corte · Bruno</small></div>
+                              <div class="mock-slot is-pending"><strong>Elena V.</strong><small>Color · Ana</small></div>
+                              <div class="mock-slot is-confirmed"><strong>Lucía F.</strong><small>Manicura · Carla</small></div>
+                            </div>
+
+                            <div class="mock-cal-row">
+                              <span class="mock-cal-time">14:00</span>
+                              <div class="mock-slot is-busy"><strong>Valentina P.</strong><small>Brushing · Ana</small></div>
+                              <div class="mock-slot is-confirmed"><strong>Carla S.</strong><small>Peinado · Carla</small></div>
+                              <div class="mock-slot is-cancelled"><strong>Nicolás P.</strong><small>Corte · Bruno</small></div>
+                              <div class="mock-slot is-pending"><strong>Laura C.</strong><small>Manicura · Carla</small></div>
+                              <div class="mock-slot is-free">Libre</div>
+                              <div class="mock-slot is-free">Libre</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mock-panel">
+                        <div class="mock-panel-head">
+                          <strong>Próximos turnos</strong>
+                          <span class="mock-count">5</span>
+                        </div>
+                        <div class="mock-appt-list">
+                          <div class="mock-appt">
+                            <span class="mock-time">09:30</span>
+                            <span class="mock-appt-main"><strong>Sofía Méndez</strong><small>Color · Ana Torres</small></span>
+                            <span class="mock-status is-confirmed">Confirmado</span>
+                          </div>
+                          <div class="mock-appt">
+                            <span class="mock-time">10:30</span>
+                            <span class="mock-appt-main"><strong>Mateo Ríos</strong><small>Corte · Bruno Díaz</small></span>
+                            <span class="mock-status is-pending">Pendiente</span>
+                          </div>
+                          <div class="mock-appt">
+                            <span class="mock-time">12:00</span>
+                            <span class="mock-appt-main"><strong>Valentina Paz</strong><small>Brushing · Ana Torres</small></span>
+                            <span class="mock-status is-confirmed">Confirmado</span>
+                          </div>
+                          <div class="mock-appt">
+                            <span class="mock-time">14:00</span>
+                            <span class="mock-appt-main"><strong>Lucía Ferrer</strong><small>Manicura · Carla Ruiz</small></span>
+                            <span class="mock-status is-cancelled">Cancelado</span>
+                          </div>
+                          <div class="mock-appt">
+                            <span class="mock-time">15:30</span>
+                            <span class="mock-appt-main"><strong>Tomás Gil</strong><small>Corte · Bruno Díaz</small></span>
+                            <span class="mock-status is-pending">Pendiente</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mock-caption">Vista de ejemplo del panel administrativo de Turnero.</p>
+          </div>
         </div>
       </section>
 
-      <section class="problem" id="problema">
+      <section class="section problem" id="problema" aria-labelledby="problema-title">
         <div class="container problem-grid">
-          <span class="section-label">01 — El problema</span>
-          <div>
-            <h2>El papel funciona. Hasta que el teléfono no para.</h2>
-            <p class="problem-intro">
-              Cuando la agenda vive en una libreta, cada llamada es una oportunidad para que
-              algo se cruce, se pierda o quede en la cabeza equivocada.
+          <div class="problem-intro">
+            <span class="section-label">El problema</span>
+            <h2 id="problema-title">Coordinar turnos no debería consumir tu día.</h2>
+            <p>
+              Cuando la agenda vive entre mensajes, llamadas y anotaciones sueltas, cada cambio
+              cuesta tiempo y los errores aparecen justo en el peor momento.
             </p>
-            <ol class="problem-list">
-              <li>
-                <span class="problem-num">01</span>
-                <div>
-                  <h3>Dos clientes, el mismo horario.</h3>
-                  <p>Los cruces aparecen justo cuando no podés resolverlos: con la clienta enfrente y el teléfono sonando.</p>
-                </div>
-              </li>
-              <li>
-                <span class="problem-num">02</span>
-                <div>
-                  <h3>El turno que se perdió.</h3>
-                  <p>Un papel suelto, un mensaje sin responder, una persona que llega y no estaba anotada.</p>
-                </div>
-              </li>
-              <li>
-                <span class="problem-num">03</span>
-                <div>
-                  <h3>Los datos, en un solo lugar.</h3>
-                  <p>Si la computadora se rompe, querés saber que tu agenda sigue a salvo y podés recuperarla.</p>
-                </div>
-              </li>
-            </ol>
           </div>
+
+          <ol class="problem-list">
+            <li class="problem-item">
+              <span class="problem-index">01</span>
+              <div class="problem-copy">
+                <h3>Desorganización</h3>
+                <p>Turnos dispersos entre mensajes, llamadas y anotaciones que nadie sabe dónde están.</p>
+              </div>
+              <div class="problem-visual">
+                <div class="visual-scattered">
+                  <span class="msg-chip">WhatsApp · ¿Tenés lugar el jueves?</span>
+                  <span class="note-chip">Cuaderno · Mateo 10:30</span>
+                  <span class="call-chip">Llamada · Cambiar turno de Ana</span>
+                  <span class="msg-chip">Mensaje · ¿Sigue confirmado?</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="problem-item">
+              <span class="problem-index">02</span>
+              <div class="problem-copy">
+                <h3>Errores</h3>
+                <p>Reservas duplicadas, olvidos y confusiones de horarios que terminan en reprogramaciones.</p>
+              </div>
+              <div class="problem-visual">
+                <div class="visual-duplicate">
+                  <div class="dup-row">
+                    <span class="mock-time">10:30</span>
+                    <span>Mateo Ríos · Corte</span>
+                  </div>
+                  <div class="dup-row is-conflict">
+                    <span class="mock-time">10:30</span>
+                    <span>Valentina Paz · Color</span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                  </div>
+                  <div class="dup-row">
+                    <span class="mock-time">10:30</span>
+                    <span>Bruno Díaz · Disponible</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <li class="problem-item">
+              <span class="problem-index">03</span>
+              <div class="problem-copy">
+                <h3>Falta de visibilidad</h3>
+                <p>Dificultad para conocer la disponibilidad real y organizar la agenda de cada profesional.</p>
+              </div>
+              <div class="problem-visual">
+                <div class="visual-blind" aria-hidden="true">
+                  <span class="blind-cell is-known">09</span>
+                  <span class="blind-cell is-known">10</span>
+                  <span class="blind-cell">?</span>
+                  <span class="blind-cell">12</span>
+                  <span class="blind-cell is-known">09</span>
+                  <span class="blind-cell">?</span>
+                  <span class="blind-cell">?</span>
+                  <span class="blind-cell is-known">10</span>
+                </div>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <section class="features" id="funciones">
+      <section class="section solution" id="beneficios" aria-labelledby="solucion-title">
         <div class="container">
-          <div class="features-head">
+          <div class="section-heading split-heading">
             <div>
-              <span class="section-label">02 — Funciones</span>
-              <h2>Una agenda que trabaja con vos.</h2>
+              <span class="section-label">La solución</span>
+              <h2 id="solucion-title">Toda tu agenda, bajo control.</h2>
             </div>
-            <p class="features-copy">
-              Sin funciones de más ni configuraciones interminables. Lo justo para que cada
-              turno esté anotado, confirmado y a la vista.
+            <p>
+              Un solo panel reúne el calendario, los clientes, la disponibilidad de cada profesional
+              y el estado de cada reserva.
             </p>
           </div>
 
-          <dl class="feature-list">
-            <div class="feature-row">
-              <dt>Almanaque de 5 semanas</dt>
-              <dd>La semana actual y las cuatro siguientes en una sola vista. Cada día muestra cuántos turnos tiene y en qué estado están.</dd>
+          <div class="solution-rows">
+            <div class="solution-row">
+              <div class="solution-copy">
+                <span class="row-label">Calendario centralizado</span>
+                <h3>Todo lo que pasa en la semana, en una sola vista.</h3>
+                <p>
+                  Visualizá la agenda completa del negocio, navegá entre semanas y encontrá cada
+                  turno sin revisar planillas ni conversaciones.
+                </p>
+              </div>
+              <div class="solution-visual">
+                <div
+                  class="product-mockup"
+                  role="img"
+                  aria-label="Calendario semanal con turnos confirmados, pendientes y horarios libres, seguido de una lista de próximas reservas."
+                >
+                  <div class="sol-panel-head">
+                    <strong>Agenda semanal</strong>
+                    <span>Semana 12 al 18</span>
+                  </div>
+                  <div class="sol-week">
+                    <span class="sol-week-head">Hora</span>
+                    <span class="sol-week-head">Lun 12</span>
+                    <span class="sol-week-head">Mar 13</span>
+                    <span class="sol-week-head">Mié 14</span>
+                    <span class="sol-week-head">Jue 15</span>
+                    <span class="sol-week-head">Vie 16</span>
+
+                    <span class="sol-time">09:00</span>
+                    <span class="sol-cell is-confirmed">Sofía M.</span>
+                    <span class="sol-cell is-busy">Bruno D.</span>
+                    <span class="sol-cell is-busy">Julia R.</span>
+                    <span class="sol-cell is-confirmed">Ana L.</span>
+                    <span class="sol-cell is-confirmed">Sofía M.</span>
+
+                    <span class="sol-time">10:30</span>
+                    <span class="sol-cell">Libre</span>
+                    <span class="sol-cell is-confirmed">Lucía F.</span>
+                    <span class="sol-cell is-busy">Tomás G.</span>
+                    <span class="sol-cell">Libre</span>
+                    <span class="sol-cell is-confirmed">Mateo R.</span>
+
+                    <span class="sol-time">12:00</span>
+                    <span class="sol-cell is-busy">Mateo R.</span>
+                    <span class="sol-cell">Libre</span>
+                    <span class="sol-cell is-off">Descanso</span>
+                    <span class="sol-cell is-busy">Pedro M.</span>
+                    <span class="sol-cell is-busy">Elena V.</span>
+
+                    <span class="sol-time">14:00</span>
+                    <span class="sol-cell is-busy">Valentina P.</span>
+                    <span class="sol-cell is-confirmed">Carla S.</span>
+                    <span class="sol-cell is-off">Descanso</span>
+                    <span class="sol-cell is-confirmed">Laura C.</span>
+                    <span class="sol-cell">Libre</span>
+                  </div>
+                  <div class="mock-panel-head">
+                    <strong>Próximas reservas</strong>
+                    <span class="mock-count">3</span>
+                  </div>
+                  <div class="mock-appt-list">
+                    <div class="mock-appt">
+                      <span class="mock-time">09:30</span>
+                      <span class="mock-appt-main"><strong>Sofía Méndez</strong><small>Color · Ana Torres</small></span>
+                      <span class="mock-status is-confirmed">Confirmado</span>
+                    </div>
+                    <div class="mock-appt">
+                      <span class="mock-time">10:30</span>
+                      <span class="mock-appt-main"><strong>Mateo Ríos</strong><small>Corte · Bruno Díaz</small></span>
+                      <span class="mock-status is-pending">Pendiente</span>
+                    </div>
+                    <div class="mock-appt">
+                      <span class="mock-time">12:00</span>
+                      <span class="mock-appt-main"><strong>Valentina Paz</strong><small>Brushing · Ana Torres</small></span>
+                      <span class="mock-status is-cancelled">Cancelado</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="feature-row">
-              <dt>Sin superposiciones</dt>
-              <dd>Turnero controla la duración del servicio y el horario del profesional antes de guardar.</dd>
+
+            <div class="solution-row is-reversed">
+              <div class="solution-copy">
+                <span class="row-label">Gestión de disponibilidad</span>
+                <h3>Sabé quién puede atender y cuándo, sin adivinar.</h3>
+                <p>
+                  Definí horarios, descansos y servicios por profesional. La disponibilidad se
+                  actualiza con cada turno para evitar cruces.
+                </p>
+              </div>
+              <div class="solution-visual">
+                <div
+                  class="product-mockup"
+                  role="img"
+                  aria-label="Lista de profesionales con sus horarios de atención y bloques de disponibilidad."
+                >
+                  <div class="sol-panel-head">
+                    <strong>Disponibilidad por profesional</strong>
+                    <span>Semana 12 al 18</span>
+                  </div>
+                  <div class="sol-pros">
+                    <div class="sol-pro">
+                      <span class="sol-pro-avatar">AT</span>
+                      <span><strong>Ana Torres</strong> <small>Color y brushing</small></span>
+                      <span class="sol-pro-hours">09:00 – 17:00</span>
+                    </div>
+                    <div class="sol-pro">
+                      <span class="sol-pro-avatar">BD</span>
+                      <span><strong>Bruno Díaz</strong> <small>Corte y barba</small></span>
+                      <span class="sol-pro-hours">09:00 – 18:00</span>
+                    </div>
+                    <div class="sol-pro">
+                      <span class="sol-pro-avatar">CR</span>
+                      <span><strong>Carla Ruiz</strong> <small>Manicura y peinado</small></span>
+                      <span class="sol-pro-hours">10:00 – 16:00</span>
+                    </div>
+                  </div>
+                  <div class="config-body">
+                    <div class="step-chips">
+                      <span class="step-chip">
+                        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                        Lun a Vie · 09:00 a 18:00
+                      </span>
+                      <span class="step-chip">
+                        <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                        Sábados · 09:00 a 13:00
+                      </span>
+                      <span class="step-chip">
+                        <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+                        Descansos configurables
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="feature-row">
-              <dt>Tu equipo, ordenado</dt>
-              <dd>Profesionales, horarios de atención y servicios con su duración. Cada persona con su agenda.</dd>
+
+            <div class="solution-row">
+              <div class="solution-copy">
+                <span class="row-label">Administración de clientes</span>
+                <h3>Cada cliente con su historia y sus turnos a mano.</h3>
+                <p>
+                  Guardá teléfono, notas y el historial de reservas. Encontrá a cada persona con una
+                  búsqueda y atendé con contexto.
+                </p>
+              </div>
+              <div class="solution-visual">
+                <div
+                  class="product-mockup"
+                  role="img"
+                  aria-label="Listado de clientes con teléfono y cantidad de turnos, junto a la ficha del cliente seleccionado."
+                >
+                  <div class="sol-panel-head">
+                    <strong>Clientes</strong>
+                    <span>9 registros</span>
+                  </div>
+                  <div class="sol-clients-layout">
+                    <div class="sol-table-wrap">
+                      <table class="sol-table">
+                        <thead>
+                          <tr>
+                            <th>Cliente</th>
+                            <th>Teléfono</th>
+                            <th>Turnos</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td><span class="sol-client"><span class="sol-client-avatar">SM</span>Sofía Méndez</span></td>
+                            <td>11 5555 0192</td>
+                            <td>6</td>
+                          </tr>
+                          <tr>
+                            <td><span class="sol-client"><span class="sol-client-avatar">MR</span>Mateo Ríos</span></td>
+                            <td>11 5555 0147</td>
+                            <td>4</td>
+                          </tr>
+                          <tr>
+                            <td><span class="sol-client"><span class="sol-client-avatar">VP</span>Valentina Paz</span></td>
+                            <td>11 5555 0183</td>
+                            <td>3</td>
+                          </tr>
+                          <tr>
+                            <td><span class="sol-client"><span class="sol-client-avatar">LF</span>Lucía Ferrer</span></td>
+                            <td>11 5555 0126</td>
+                            <td>5</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="sol-detail">
+                      <span class="sol-detail-label">Ficha del cliente</span>
+                      <h4>Sofía Méndez</h4>
+                      <p>Prefiere turnos por la mañana. Alergia a tintura con amoníaco.</p>
+                      <span class="mock-status is-confirmed">Confirmado</span>
+                      <ul class="sol-detail-list">
+                        <li><span>Teléfono</span><strong>11 5555 0192</strong></li>
+                        <li><span>Turnos</span><strong>6</strong></li>
+                        <li><span>Último</span><strong>12/12 · 09:30</strong></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="feature-row">
-              <dt>Clientes con historia</dt>
-              <dd>Teléfono, notas y todos sus turnos a mano. Encontrá a cada cliente sin buscar en mil lados.</dd>
+
+            <div class="solution-row is-reversed">
+              <div class="solution-copy">
+                <span class="row-label">Estados de los turnos</span>
+                <h3>El estado de cada reserva, siempre claro.</h3>
+                <p>
+                  Pasá un turno de pendiente a confirmado, marcalo como atendido o ausente y
+                  registrá cancelaciones con su motivo.
+                </p>
+                <div class="solution-subfeature">
+                  <h4>Seguimiento de reservas</h4>
+                  <p>
+                    Cada turno conserva su estado y sus acciones disponibles. El equipo sabe qué
+                    sigue pendiente y qué ya está resuelto.
+                  </p>
+                </div>
+              </div>
+              <div class="solution-visual">
+                <div
+                  class="product-mockup"
+                  role="img"
+                  aria-label="Detalle de turnos con estados pendiente, confirmado, atendido, ausente y cancelado, y acciones para cada uno."
+                >
+                  <div class="sol-panel-head">
+                    <strong>Turnos del día</strong>
+                    <span>Jueves 15</span>
+                  </div>
+                  <div class="sol-status-layout">
+                    <div class="sol-status-list">
+                      <div class="sol-status-row">
+                        <span>Ana López <small>09:00 · Brushing</small></span>
+                        <span class="mock-status is-confirmed">Confirmado</span>
+                      </div>
+                      <div class="sol-status-row">
+                        <span>Pedro Molina <small>12:00 · Corte</small></span>
+                        <span class="mock-status is-pending">Pendiente</span>
+                      </div>
+                      <div class="sol-status-row">
+                        <span>Laura Castro <small>14:00 · Manicura</small></span>
+                        <span class="mock-status is-cancelled">Cancelado</span>
+                      </div>
+                      <div class="sol-status-row">
+                        <span>Tomás Gil <small>15:30 · Corte</small></span>
+                        <span class="mock-status is-confirmed">Atendido</span>
+                      </div>
+                    </div>
+                    <div class="sol-status-detail">
+                      <span class="sol-detail-label">Turno seleccionado</span>
+                      <h4>Ana López · 09:00</h4>
+                      <div class="sol-status-meta">
+                        <span><strong>Servicio:</strong> Brushing</span>
+                        <span><strong>Profesional:</strong> Ana Torres</span>
+                        <span><strong>Duración:</strong> 45 minutos</span>
+                        <span><strong>Estado:</strong> Confirmado</span>
+                      </div>
+                      <div class="sol-actions">
+                        <span class="sol-action is-primary">Atender</span>
+                        <span class="sol-action">Reprogramar</span>
+                        <span class="sol-action">Ausente</span>
+                        <span class="sol-action is-danger">Cancelar</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="feature-row">
-              <dt>Recordatorios</dt>
-              <dd>Una lista de avisos pendientes para no dejar a nadie sin confirmar. Vos decidís cuándo enviarlos.</dd>
-            </div>
-            <div class="feature-row">
-              <dt>Tus datos son tuyos</dt>
-              <dd>Todo se guarda en un archivo en tu computadora. Sin nube, sin cuentas y sin depender de una conexión.</dd>
-            </div>
-          </dl>
+          </div>
         </div>
       </section>
 
-      <section class="demo-section" id="demo">
+      <section class="section features" id="funcionalidades" aria-labelledby="funciones-title">
+        <div class="container">
+          <div class="section-heading split-heading">
+            <div>
+              <span class="section-label">Funcionalidades</span>
+              <h2 id="funciones-title">Todo lo que necesitás para gestionar tus reservas.</h2>
+            </div>
+            <p>
+              Herramientas concretas para el día a día del negocio, organizadas en una interfaz
+              clara y sin configuraciones innecesarias.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-block feature-wide">
+              <div>
+                <span class="feature-kicker">Agenda</span>
+                <h3>Almanaque de cinco semanas</h3>
+                <p>
+                  La semana actual y las cuatro siguientes en una sola vista. Cada día muestra
+                  cuántos turnos tiene y en qué estado están.
+                </p>
+              </div>
+              <div class="feature-visual">
+                <div class="mini-weeks" role="img" aria-label="Almanaque de cinco semanas con indicadores de turnos por día.">
+                  <div class="mini-weeks-head">
+                    <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+                  </div>
+                  <div class="mini-weeks-grid">
+                    <div class="mini-week-day"><strong>9</strong><span class="mini-week-dots"><i class="d-blue"></i><i class="d-green"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>10</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>11</strong><span class="mini-week-dots"><i class="d-amber"></i><i class="d-blue"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day is-today"><strong>12</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-amber"></i><i class="d-blue"></i></span><span class="mini-week-count">5</span></div>
+                    <div class="mini-week-day"><strong>13</strong><span class="mini-week-dots"><i class="d-blue"></i><i class="d-green"></i></span><span class="mini-week-count">4</span></div>
+                    <div class="mini-week-day"><strong>14</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>15</strong><span class="mini-week-count">—</span></div>
+
+                    <div class="mini-week-day"><strong>16</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-blue"></i></span><span class="mini-week-count">4</span></div>
+                    <div class="mini-week-day"><strong>17</strong><span class="mini-week-dots"><i class="d-amber"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>18</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-blue"></i><i class="d-amber"></i></span><span class="mini-week-count">5</span></div>
+                    <div class="mini-week-day"><strong>19</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>20</strong><span class="mini-week-dots"><i class="d-blue"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>21</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-amber"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>22</strong><span class="mini-week-count">—</span></div>
+
+                    <div class="mini-week-day"><strong>23</strong><span class="mini-week-dots"><i class="d-blue"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>24</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-amber"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>25</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>26</strong><span class="mini-week-dots"><i class="d-blue"></i><i class="d-green"></i></span><span class="mini-week-count">4</span></div>
+                    <div class="mini-week-day"><strong>27</strong><span class="mini-week-dots"><i class="d-amber"></i></span><span class="mini-week-count">1</span></div>
+                    <div class="mini-week-day"><strong>28</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-blue"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>29</strong><span class="mini-week-count">—</span></div>
+
+                    <div class="mini-week-day"><strong>30</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>31</strong><span class="mini-week-dots"><i class="d-amber"></i><i class="d-blue"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>1</strong><span class="mini-week-dots"><i class="d-blue"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>2</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-amber"></i></span><span class="mini-week-count">4</span></div>
+                    <div class="mini-week-day"><strong>3</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>4</strong><span class="mini-week-dots"><i class="d-blue"></i></span><span class="mini-week-count">1</span></div>
+                    <div class="mini-week-day"><strong>5</strong><span class="mini-week-count">—</span></div>
+
+                    <div class="mini-week-day"><strong>6</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>7</strong><span class="mini-week-dots"><i class="d-amber"></i></span><span class="mini-week-count">1</span></div>
+                    <div class="mini-week-day"><strong>8</strong><span class="mini-week-dots"><i class="d-blue"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>9</strong><span class="mini-week-dots"><i class="d-green"></i><i class="d-amber"></i></span><span class="mini-week-count">3</span></div>
+                    <div class="mini-week-day"><strong>10</strong><span class="mini-week-dots"><i class="d-green"></i></span><span class="mini-week-count">2</span></div>
+                    <div class="mini-week-day"><strong>11</strong><span class="mini-week-dots"><i class="d-blue"></i></span><span class="mini-week-count">1</span></div>
+                    <div class="mini-week-day"><strong>12</strong><span class="mini-week-count">—</span></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="feature-block">
+              <span class="feature-kicker">Validaciones</span>
+              <h3>Sin superposiciones</h3>
+              <p>
+                Turnero controla la duración del servicio y el horario del profesional antes de
+                guardar, y avisa si el horario ya está ocupado.
+              </p>
+              <div class="feature-visual">
+                <div class="conflict-box" role="img" aria-label="Aviso de superposición de turnos al intentar reservar un horario ocupado.">
+                  <div class="conflict-row">
+                    <strong>Mateo Ríos</strong>
+                    <small>10:30 – 11:15</small>
+                  </div>
+                  <div class="conflict-row is-conflict">
+                    <strong>Valentina Paz</strong>
+                    <small>10:30 – 12:00</small>
+                  </div>
+                  <div class="conflict-alert">
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                    Ese horario ya está ocupado. El turno se superpone con el de Mateo Ríos.
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="feature-block">
+              <span class="feature-kicker">Equipo</span>
+              <h3>Profesionales y horarios</h3>
+              <p>
+                Cada profesional con su agenda, sus días de atención y los servicios que realiza.
+              </p>
+              <div class="feature-visual">
+                <div class="pros-list" role="img" aria-label="Lista de profesionales con sus horarios de atención.">
+                  <div class="pro-row">
+                    <span class="pro-avatar">AT</span>
+                    <span class="pro-main"><strong>Ana Torres</strong><small>Color y brushing</small></span>
+                    <span class="pro-hours">Lun a Vie · 09:00–17:00</span>
+                  </div>
+                  <div class="pro-row">
+                    <span class="pro-avatar">BD</span>
+                    <span class="pro-main"><strong>Bruno Díaz</strong><small>Corte y barba</small></span>
+                    <span class="pro-hours">Lun a Sáb · 09:00–18:00</span>
+                  </div>
+                  <div class="pro-row">
+                    <span class="pro-avatar">CR</span>
+                    <span class="pro-main"><strong>Carla Ruiz</strong><small>Manicura y peinado</small></span>
+                    <span class="pro-hours">Mar a Sáb · 10:00–16:00</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="feature-block feature-wide">
+              <div>
+                <span class="feature-kicker">Clientes</span>
+                <h3>Clientes con historia</h3>
+                <p>
+                  Teléfono, notas y todos sus turnos a mano. Encontrá a cada cliente con una
+                  búsqueda y atendé sin preguntar dos veces lo mismo.
+                </p>
+              </div>
+              <div class="feature-visual">
+                <div class="client-snippet" role="img" aria-label="Ficha de cliente con teléfono, notas e historial de turnos.">
+                  <div class="client-snippet-head">
+                    <span class="pro-avatar">SM</span>
+                    <span>
+                      <strong>Sofía Méndez</strong>
+                      <small>11 5555 0192</small>
+                    </span>
+                  </div>
+                  <p class="client-snippet-note">Prefiere turnos por la mañana. Alergia a tintura con amoníaco.</p>
+                  <div class="client-snippet-list">
+                    <div class="client-snippet-row">
+                      <span><strong>14/12 · 09:30</strong> <small>Color · Ana Torres</small></span>
+                      <span class="mock-status is-confirmed">Atendido</span>
+                    </div>
+                    <div class="client-snippet-row">
+                      <span><strong>20/12 · 12:00</strong> <small>Brushing · Ana Torres</small></span>
+                      <span class="mock-status is-confirmed">Confirmado</span>
+                    </div>
+                    <div class="client-snippet-row">
+                      <span><strong>05/01 · 10:30</strong> <small>Color · Ana Torres</small></span>
+                      <span class="mock-status is-pending">Pendiente</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="feature-block">
+              <span class="feature-kicker">Seguimiento</span>
+              <h3>Recordatorios</h3>
+              <p>
+                Una lista de avisos pendientes para no dejar a nadie sin confirmar. Vos decidís
+                cuándo enviarlos.
+              </p>
+              <div class="feature-visual">
+                <div class="reminders-list" role="img" aria-label="Lista de recordatorios pendientes y enviados.">
+                  <div class="reminder-row">
+                    <span class="reminder-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></span>
+                    <span class="reminder-main">
+                      <strong>Confirmar turno de Mateo Ríos</strong>
+                      <small>Jueves 15 · 10:30 · Corte con Bruno Díaz</small>
+                    </span>
+                    <span class="mock-status is-pending">Pendiente</span>
+                  </div>
+                  <div class="reminder-row">
+                    <span class="reminder-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></span>
+                    <span class="reminder-main">
+                      <strong>Reagendar a Valentina Paz</strong>
+                      <small>Viernes 16 · 12:00 · Brushing con Ana Torres</small>
+                    </span>
+                    <span class="mock-status is-pending">Pendiente</span>
+                  </div>
+                  <div class="reminder-row">
+                    <span class="reminder-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></span>
+                    <span class="reminder-main">
+                      <strong>Recordatorio de Sofía Méndez</strong>
+                      <small>Lunes 12 · 09:30 · Enviado</small>
+                    </span>
+                    <span class="mock-status is-confirmed">Enviado</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="feature-block">
+              <span class="feature-kicker">Datos locales</span>
+              <h3>Tus datos son tuyos</h3>
+              <p>
+                Todo se guarda en un archivo en tu computadora. Sin nube, sin cuentas y sin
+                depender de una conexión.
+              </p>
+              <div class="feature-visual">
+                <div class="data-box">
+                  <div class="data-box-head">
+                    <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+                    Datos y respaldo
+                  </div>
+                  <code class="data-path">%APPDATA%\com.turnero.micro\turnero.db</code>
+                  <div class="data-note">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                    Un solo archivo local. Copiarlo es todo lo que necesitás para respaldar tu agenda.
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" id="demo" aria-labelledby="demo-title">
         <div class="container">
           <div class="demo-heading">
             <div>
-              <span class="section-label">03 — Demo</span>
-              <h2>Esta es la agenda.<br /><em>Tocá lo que quieras.</em></h2>
+              <span class="section-label">Demo interactiva</span>
+              <h2 id="demo-title">Esta es la agenda.<br /><em>Tocá lo que quieras.</em></h2>
             </div>
             <p class="demo-heading-copy">
               Creá un turno, reprogramalo, confirmalo o cancelalo. La demo funciona igual que la
@@ -321,187 +1058,249 @@
         </div>
       </section>
 
-      <section class="steps" id="como-funciona">
+      <section class="section steps" id="como-funciona" aria-labelledby="pasos-title">
         <div class="container">
-          <div class="steps-head">
+          <div class="section-heading split-heading">
             <div>
-              <span class="section-label">04 — Cómo funciona</span>
-              <h2>De la libreta<br />a una agenda clara.</h2>
+              <span class="section-label">Cómo funciona</span>
+              <h2 id="pasos-title">Empezar es más sencillo de lo que parece.</h2>
             </div>
-            <div class="steps-copy">
-              <p>
-                No necesitás capacitación ni un manual de 40 páginas. Turnero está pensado para
-                usarse entre cliente y cliente.
-              </p>
-              <a class="text-link" href="#demo">Ver la demo en acción <span aria-hidden="true">→</span></a>
-            </div>
+            <p>
+              Tres pasos para pasar de una agenda dispersa a un panel único con toda la
+              información del negocio.
+            </p>
           </div>
 
-          <ol class="step-list">
+          <ol class="steps-track">
             <li class="step">
-              <span class="step-num">1</span>
-              <h3>Instalá Turnero</h3>
-              <p>Descargá el instalador en la PC del negocio. No necesita internet para funcionar.</p>
+              <span class="step-marker">1</span>
+              <h3>Configurá tu agenda</h3>
+              <p>
+                Definí horarios, disponibilidad y servicios. Cada profesional queda con su propia
+                agenda y duración de turnos.
+              </p>
+              <div class="step-visual">
+                <div class="step-chips">
+                  <span class="step-chip">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                    Lun a Vie · 09:00 a 18:00
+                  </span>
+                  <span class="step-chip">
+                    <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+                    Descansos configurables
+                  </span>
+                  <span class="step-chip">
+                    <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
+                    Servicios y duración
+                  </span>
+                </div>
+              </div>
             </li>
+
             <li class="step">
-              <span class="step-num">2</span>
-              <h3>Cargá tu equipo</h3>
-              <p>Agregá profesionales, horarios y servicios. La agenda ya sabe cuánto dura cada turno.</p>
+              <span class="step-marker">2</span>
+              <h3>Organizá tus reservas</h3>
+              <p>
+                Administrá los turnos desde un único panel: creá, reprogramá, confirmá o cancelá
+                sin perder el hilo.
+              </p>
+              <div class="step-visual">
+                <div class="step-row">
+                  <span class="mock-time">09:30</span>
+                  <span><strong>Sofía Méndez</strong> <small>Color · Ana Torres</small></span>
+                  <span class="mock-status is-confirmed">Confirmado</span>
+                </div>
+                <div class="step-row">
+                  <span class="mock-time">10:30</span>
+                  <span><strong>Mateo Ríos</strong> <small>Corte · Bruno Díaz</small></span>
+                  <span class="mock-status is-pending">Pendiente</span>
+                </div>
+                <div class="step-row">
+                  <span class="mock-time">12:00</span>
+                  <span><strong>Valentina Paz</strong> <small>Brushing · Ana Torres</small></span>
+                  <span class="mock-status is-confirmed">Confirmado</span>
+                </div>
+              </div>
             </li>
+
             <li class="step">
-              <span class="step-num">3</span>
-              <h3>Empezá a anotar</h3>
-              <p>Elegí el día, la hora y el cliente. Confirmá, reprogramá o cancelá en segundos.</p>
+              <span class="step-marker">3</span>
+              <h3>Mantené todo bajo control</h3>
+              <p>
+                Consultá cambios, disponibilidad y próximos compromisos desde cualquier pantalla
+                del panel.
+              </p>
+              <div class="step-visual">
+                <div class="step-metric">
+                  <span>Ocupación semanal</span>
+                  <strong>78%</strong>
+                </div>
+                <div class="step-metric">
+                  <span>Próximos compromisos</span>
+                  <strong>5 turnos</strong>
+                </div>
+                <div class="step-metric">
+                  <span>Turnos confirmados</span>
+                  <strong>18</strong>
+                </div>
+              </div>
             </li>
           </ol>
         </div>
       </section>
 
-      <section class="audience">
-        <div class="container audience-layout">
-          <div>
-            <span class="section-label">05 — Para quién es</span>
-            <h2>Si atendés con cita, Turnero te va a ordenar el día.</h2>
-            <p class="audience-copy">
-              Un solo lugar para el equipo, los clientes y los turnos de la semana. Sin adaptar
-              tu negocio a un sistema pensado para otra cosa.
+      <section class="section trust" id="confianza" aria-labelledby="confianza-title">
+        <div class="container trust-grid">
+          <div class="trust-copy">
+            <span class="section-label">Confianza y privacidad</span>
+            <h2 id="confianza-title">Tus datos quedan en tu computadora. Sin nube, sin cuentas.</h2>
+            <p>
+              Turnero es una aplicación de escritorio para Windows. La información del negocio se
+              guarda en una base SQLite local y no depende de internet ni de servicios externos.
             </p>
-          </div>
-
-          <ul class="audience-list">
-            <li>
-              <span class="audience-index">01</span>
-              <h3>Peluquerías y barberías</h3>
-              <p>Cortes, color y brushing sin cruces de horario.</p>
-            </li>
-            <li>
-              <span class="audience-index">02</span>
-              <h3>Consultorios</h3>
-              <p>Una agenda simple para recibir pacientes sin papeles sueltos.</p>
-            </li>
-            <li>
-              <span class="audience-index">03</span>
-              <h3>Centros de estética</h3>
-              <p>Manicura, tratamientos y servicios con duración propia.</p>
-            </li>
-            <li>
-              <span class="audience-index">04</span>
-              <h3>Estudios con cita</h3>
-              <p>Un solo lugar para organizar a tu equipo y a tus clientes.</p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="license" id="licencia">
-        <div class="container license-grid">
-          <div>
-            <span class="section-label">06 — Licencia</span>
-            <h2>Una herramienta simple.<br /><em>Sin suscripciones.</em></h2>
-            <p class="license-copy">
-              Turnero se instala una vez y queda en tu computadora. Vos decidís cuándo
-              actualizar y dónde guardar tus datos.
-            </p>
-            <ul class="license-points">
-              <li>Licencia por equipo</li>
-              <li>Instalador para Windows</li>
-              <li>Tus datos siempre son tuyos</li>
-              <li>Soporte directo</li>
+            <ul class="trust-facts">
+              <li class="trust-fact">
+                <span class="trust-fact-icon">
+                  <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+                </span>
+                <div>
+                  <strong>Base de datos local</strong>
+                  <span>Tu agenda vive en <code>%APPDATA%\com.turnero.micro\turnero.db</code>.</span>
+                </div>
+              </li>
+              <li class="trust-fact">
+                <span class="trust-fact-icon">
+                  <svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg>
+                </span>
+                <div>
+                  <strong>Respaldo en un solo archivo</strong>
+                  <span>Para respaldar, copiá ese archivo. No hay exportaciones complicadas ni servidores intermedios.</span>
+                </div>
+              </li>
+              <li class="trust-fact">
+                <span class="trust-fact-icon">
+                  <svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg>
+                </span>
+                <div>
+                  <strong>Aplicación de escritorio para Windows</strong>
+                  <span>Se instala en la PC del negocio y funciona sin conexión a internet.</span>
+                </div>
+              </li>
+              <li class="trust-fact">
+                <span class="trust-fact-icon">
+                  <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+                </span>
+                <div>
+                  <strong>Sin cuentas ni nube</strong>
+                  <span>No hay registro de usuarios ni datos guardados en servidores de terceros.</span>
+                </div>
+              </li>
             </ul>
           </div>
 
-          <div class="license-slip">
-            <span class="slip-label">Turnero para Windows</span>
-            <h3>Precio a consultar.</h3>
-            <p class="slip-note">Pago único · sin suscripción mensual</p>
-            <div class="slip-rule"></div>
-            <ul class="slip-list">
-              <li>Almanaque de 5 semanas</li>
-              <li>Turnos, clientes y profesionales</li>
-              <li>Recordatorios in-app</li>
-              <li>Respaldo en un solo archivo</li>
-            </ul>
-            <a class="btn btn-ink btn-block" data-link="contact" href="#" target="_blank" rel="noopener">
-              Consultar disponibilidad
-            </a>
-            <a class="license-github" data-link="github" href="#" target="_blank" rel="noopener">
-              Ver el proyecto en GitHub
-            </a>
+          <div class="trust-visual">
+            <div
+              class="product-mockup sol-config"
+              role="img"
+              aria-label="Pantalla de Configuración de Turnero con la ubicación del archivo de datos y los pasos para hacer un respaldo."
+            >
+              <div class="mock-titlebar">
+                <span class="mock-brand">
+                  <span class="mock-logo"><svg class="icon" aria-hidden="true"><use href="#i-logo"></use></svg></span>
+                  Turnero
+                </span>
+                <span class="mock-tag">Configuración</span>
+                <div class="mock-titlebar-tools">
+                  <span class="mock-search">
+                    <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                    100% local
+                  </span>
+                </div>
+              </div>
+              <div class="config-body">
+                <span class="config-label">Datos y respaldo</span>
+                <span class="config-label" style="margin-top: 12px">Ubicación del archivo</span>
+                <code class="config-path">%APPDATA%\com.turnero.micro\turnero.db</code>
+                <div class="config-actions">
+                  <span class="config-button is-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+                    Mostrar archivo en el explorador
+                  </span>
+                  <span class="config-button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+                    Datos y respaldo
+                  </span>
+                </div>
+                <div class="config-steps">
+                  <strong>Cómo hacer un respaldo</strong>
+                  <ol>
+                    <li>Copiá el archivo <code>turnero.db</code> a una carpeta segura o a una unidad externa.</li>
+                    <li>Si necesitás restaurar, reemplazá el archivo por tu copia.</li>
+                    <li>Volvé a abrir Turnero: tu agenda estará como la dejaste.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <p class="mock-caption">Configuración real de Turnero: ubicación del archivo y respaldo.</p>
           </div>
         </div>
       </section>
 
-      <section class="faq" id="preguntas">
-        <div class="container faq-grid">
-          <div>
-            <span class="section-label">07 — Preguntas</span>
-            <h2>Lo que solés querer saber.</h2>
-            <p class="faq-copy">
-              Si te queda alguna duda, escribinos. La demo también responde varias cosas por sí sola.
-            </p>
-          </div>
-          <div class="faq-list">
-            <details>
-              <summary>¿Necesita internet para funcionar?</summary>
-              <p>No. Turnero corre 100% en la computadora del negocio. No usa servidores, cuentas ni conexión a internet.</p>
-            </details>
-            <details>
-              <summary>¿Dónde se guardan los datos?</summary>
-              <p>En un único archivo dentro de la carpeta de datos de la app: <code>%APPDATA%\com.turnero.micro\turnero.db</code>. Podés copiarlo para hacer un respaldo.</p>
-            </details>
-            <details>
-              <summary>¿Puedo usarlo con varios profesionales?</summary>
-              <p>Sí. Podés cargar cada profesional con sus horarios y sus servicios. La agenda controla la disponibilidad de cada uno por separado.</p>
-            </details>
-            <details>
-              <summary>¿Los recordatorios se envían solos?</summary>
-              <p>No. Turnero te muestra una lista de avisos pendientes para que los envíes vos por teléfono o WhatsApp. No envía mensajes automáticamente.</p>
-            </details>
-            <details>
-              <summary>¿Puedo llevarlo a otra computadora?</summary>
-              <p>Sí. Instalá Turnero en la otra PC y copiá el archivo <code>turnero.db</code> en la misma ubicación, con la aplicación cerrada.</p>
-            </details>
-            <details>
-              <summary>¿La demo guarda lo que hago?</summary>
-              <p>No. La demo funciona solo con variables en memoria: al refrescar o salir de la página, todo vuelve al estado inicial.</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <section class="final-cta">
+      <section class="final-cta" id="contacto" aria-labelledby="cta-title">
         <div class="container final-grid">
           <div>
-            <span class="final-kicker">Demo gratuita. Sin registro. Sin instalar nada.</span>
-            <h2>Tu próxima semana<br />puede estar <em>en orden.</em></h2>
+            <h2 id="cta-title">Tu tiempo merece una mejor organización.</h2>
+            <p>Empezá a gestionar tus turnos de forma más simple, clara y eficiente.</p>
           </div>
           <div class="final-actions">
-            <a class="btn btn-paper" href="#demo">Probar la demo</a>
-            <a class="link-light" data-link="contact" href="#" target="_blank" rel="noopener">Quiero Turnero</a>
+            <a class="btn btn-light btn-lg" href="#contacto" data-link="contact">Solicitar una demostración</a>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-top">
-        <div class="footer-brand">
-          <a class="brand" href="#top" aria-label="Turnero, volver al inicio">
-            Turnero<span class="brand-dot">.</span>
-          </a>
-          <p>La agenda local para negocios que atienden personas.</p>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="Turnero, volver al inicio">
+              <span class="brand-mark">
+                <svg class="icon" aria-hidden="true"><use href="#i-logo"></use></svg>
+              </span>
+              Turnero
+            </a>
+            <p>
+              Software de escritorio para gestionar turnos, profesionales y disponibilidad en
+              peluquerías, barberías, consultorios y centros de estética.
+            </p>
+          </div>
+
+          <nav class="footer-col" aria-label="Producto">
+            <h3>Producto</h3>
+            <a href="#funcionalidades">Funcionalidades</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#beneficios">Beneficios</a>
+            <a href="#demo">Demo interactiva</a>
+          </nav>
+
+          <nav class="footer-col" aria-label="Contacto">
+            <h3>Contacto</h3>
+            <a href="#contacto" data-link="contact">Solicitar una demostración</a>
+            <a href="#contacto" data-link="contact">Consultas y soporte</a>
+            <a href="#" data-link="github">Ver código en GitHub</a>
+          </nav>
+
+          <nav class="footer-col" aria-label="Legal">
+            <h3>Legal</h3>
+            <a href="privacidad.html">Privacidad</a>
+            <a href="terminos.html">Términos</a>
+          </nav>
         </div>
-        <nav class="footer-nav" aria-label="Navegación del pie">
-          <a href="#funciones">Funciones</a>
-          <a href="#demo">Demo</a>
-          <a href="#como-funciona">Cómo funciona</a>
-          <a href="#preguntas">Preguntas</a>
-          <a data-link="github" href="#" target="_blank" rel="noopener">GitHub</a>
-        </nav>
-      </div>
-      <div class="container footer-bottom">
-        <span>© <span id="year">2026</span> Turnero. Hecho para Windows.</span>
-        <span>Sin nube. Sin cuentas. Sin vueltas.</span>
+
+        <div class="footer-bottom">
+          <span>© <span id="year">2026</span> Turnero. Hecho para Windows.</span>
+          <span>Sin nube. Sin cuentas. Datos en tu PC.</span>
+        </div>
       </div>
     </footer>
 
