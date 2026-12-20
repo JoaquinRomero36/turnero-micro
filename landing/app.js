@@ -555,6 +555,7 @@
 
     if (turnosDelDia.length === 0) {
       demoDayList.innerHTML = `<div class="demo-empty">
+        <span class="demo-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>
         <p>No hay turnos para este día.<br />Podés crear el primero.</p>
         <button type="button" data-empty-new>Crear turno</button>
       </div>`;
