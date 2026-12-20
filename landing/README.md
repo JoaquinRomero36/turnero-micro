@@ -9,7 +9,18 @@ Página de venta estática (solo HTML, CSS y JS) con una demo interactiva del tu
 - `app.js` — navegación, enlaces configurables y lógica de la demo.
 
 No tiene dependencias, ni build, ni backend. No usa fuentes externas ni imágenes:
-los íconos son SVG inline y las fuentes son del sistema.
+las fuentes son del sistema (una serif para títulos y una sans para texto/UI).
+
+## Sistema visual
+
+- Paleta: papel cálido (`#f3eee3` / `#e8e1d2`), tinta (`#1a1916`) y un único acento
+  brick (`#a63322`). Los colores de estado de la demo son funcionales.
+- Sin gradientes, sin sombras, sin glassmorphism, sin animaciones de entrada ni
+  elementos flotantes.
+- Radios chicos y consistentes (3–8 px), botones rectangulares y jerarquía por
+  tipografía, espacio y reglas finas en lugar de tarjetas.
+- Cada sección tiene su propia composición (listas editoriales, ficha de licencia,
+  pasos en columnas, FAQ en dos columnas, etc.).
 
 ## Cómo verla
 

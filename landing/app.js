@@ -1,8 +1,6 @@
 (() => {
   "use strict";
 
-  document.documentElement.classList.add("js");
-
   /* =======================================================
      Enlaces de venta / contacto
      Cambiá estas dos URLs cuando tengas tu canal de venta.
@@ -39,6 +37,7 @@
     nav.classList.toggle("is-open", open);
     navToggle.setAttribute("aria-expanded", String(open));
     navToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    navToggle.textContent = open ? "Cerrar" : "Menú";
   }
 
   if (navToggle && nav) {
@@ -67,26 +66,6 @@
     };
     updateHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
-  }
-
-  const revealElements = document.querySelectorAll(".reveal");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    revealElements.forEach((element) => element.classList.add("is-visible"));
-  } else {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
-    );
-
-    revealElements.forEach((element) => revealObserver.observe(element));
   }
 
   /* =======================================================
@@ -576,7 +555,6 @@
 
     if (turnosDelDia.length === 0) {
       demoDayList.innerHTML = `<div class="demo-empty">
-        <span class="demo-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>
         <p>No hay turnos para este día.<br />Podés crear el primero.</p>
         <button type="button" data-empty-new>Crear turno</button>
       </div>`;
